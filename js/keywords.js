@@ -14,6 +14,9 @@ function keywords(ad) {
 
 
 
-const api = { keywords, words, inCv };
+/* للقائمة اليومية: مهارات معروفة واختصارات فقط، بدون كلمات عامة */
+const NOISE = /^(usa|uae|ksa|sar|gcc|mena|eoe|llc|ltd|ceo|cfo|hr|kpi|kpis|the|and|key|our|you|who|all|we|not|job|must|note)$/i;
+const strong = (ad, company = '') => { const c = company.toLowerCase(), d = new Set(DICT.map(SA.norm)); return keywords(ad).filter(k => d.has(SA.norm(k)) || (/^(?:[A-Z][A-Z+#]{1,7}|[A-Z]?[a-z]+[A-Z]\w*)$/.test(k) && !NOISE.test(k) && !c.includes(k.toLowerCase()))); };
+const api = { keywords, strong, words, inCv };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KW = api;
 })(typeof window !== 'undefined' ? window : globalThis);

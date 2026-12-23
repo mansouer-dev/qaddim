@@ -108,7 +108,7 @@ function parseCv(text) {
   cv.name = (head[0] || '').replace(/^(الاسم|name)\s*[:：]\s*/i, '').slice(0, 60);
   cv.title = (head[1] || '').length < 70 ? head[1] || '' : '';
   const tc = cv.title.split(/\s+[–—|-]\s+/); if (tc.length > 1 && window.SA && SA.findRegions(tc.at(-1)).length) cv.title = tc.slice(0, -1).join(' – ');
-  cv.city = window.SA ? SA.findCity(buckets.head.join(' ')) : '';
+  cv.city = window.SA ? SA.rawCity(buckets.head.join(' ')) : '';
   cv.summary = [...head.slice(cv.title ? 2 : 1).filter(l => l.length > 60), ...(buckets.summary || [])].join(' ');
   const isB = l => /^[•\-–*▪●◦·o]\s+/.test(l), un = l => l.replace(/^[•\-–*▪●◦·o]\s+/, '').trim();
   const items = (ls = []) => {

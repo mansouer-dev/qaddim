@@ -24,7 +24,7 @@ function workableJob(x) {
   const date = day(tag(x, 'date')), url = tag(x, 'url'), title = ent(tag(x, 'title')).slice(0, 140); if (!title || !/^https:\/\//.test(url) || (Date.now() - new Date(date)) / 864e5 > MAX_AGE) return null;
   const city = tag(x, 'city'), state = tag(x, 'state'), r = SA.findRegions(city), regions = r.length ? r : SA.findRegions(state); if (/true/i.test(tag(x, 'remote')) && !regions.includes('remote')) regions.push('remote');
   const text = ent(tag(x, 'description').replace(/<[^>]+>/g, ' ')), exp = tag(x, 'experience');
-  return { id: 'w:' + (tag(x, 'referencenumber') || url), title, company: ent(tag(x, 'company')).slice(0, 80), city: SA.findCity(city) || city, regions, url, date, field: SA.fieldOf(title), fresh: SA.isFresh(title) || /intern|entry/i.test(exp), k: KW.keywords(text).slice(0, 14), src: 'workable' };
+  return { id: `w:${tag(x, 'referencenumber') || url}:${city}`, title, company: ent(tag(x, 'company')).slice(0, 80), city: SA.findCity(city) || city, regions, url, date, field: SA.fieldOf(title), fresh: SA.isFresh(title) || /intern|entry/i.test(exp), k: KW.strong(text, tag(x, 'company')).slice(0, 14), src: 'workable' };
 }
 async function workable(stream) {
   if (!stream) { const r = await fetch('https://www.workable.com/boards/workable.xml', { signal: AbortSignal.timeout(20 * 60e3), headers: { 'accept-encoding': 'gzip', 'user-agent': 'qaddim-jobs (+https://github.com/mansouer-dev/qaddim)' } }); if (!r.ok) throw new Error(`${r.status}`); stream = r.body; }
@@ -53,7 +53,9 @@ async function run(cfg, old, getter, feed) {
     }
   }
   if (cfg.workable) {
-    try { const w = await workable(feed); jobs.push(...w); sources.push({ name: 'Workable', page: 'https://jobs.workable.com', ok: true, count: w.length, checked: today }); }
+    const last = old.sources.find(s => s.name === 'Workable');
+    if (!feed && last?.ok && Date.now() - last.at < 61 * 60e3) { jobs.push(...old.jobs.filter(j => j.src === 'workable')); sources.push(last); console.log('Workable: مسموح مرة كل ساعة، والقائمة حديثة'); }
+    else try { const at = Date.now(), w = await workable(feed); jobs.push(...w); sources.push({ name: 'Workable', page: 'https://jobs.workable.com', ok: true, count: w.length, checked: today, at }); }
     catch (e) { const keep = old.jobs.filter(j => j.src === 'workable' && (Date.now() - new Date(j.date)) / 864e5 <= MAX_AGE + 7); jobs.push(...keep); sources.push({ name: 'Workable', page: 'https://jobs.workable.com', ok: false, count: keep.length, checked: old.sources.find(s => s.name === 'Workable')?.checked || '' }); console.log(`::warning::Workable ما تحدّث: ${e.message}`); }
   }
   if (cfg.submissions) {

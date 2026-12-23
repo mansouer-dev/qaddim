@@ -31,15 +31,18 @@ const isSaudi = t => SAUDI.test(norm(t)) || findRegions(t).some(r => r !== 'remo
 const isFresh = t => /حديث[يى]? التخرج|حديثي تخرج|خريج|تمهير|متدرب|تدريب|بدون خبره|لا تتطلب خبره|\bintern(ship)?\b|trainee|tamheer|graduate|co-?op|fresh|builders program/.test(norm(t));
 
 const FIELDS = [
-  ['eng', 'هندسة', /مهندس|هندس|(?<!software |data |devops |backend |product )engineer|autocad|solidworks|mechanic|electric|civil/],
-  ['tech', 'تقنية وبيانات', /مبرمج|مطور|تقنيه معلومات|امن سيبراني|بيانات|software|developer|devops|data|cyber|cloud|backend|frontend|network|product design|\bit\b/],
+  ['tech', 'تقنية وبيانات', /مبرمج|مطور|تقنيه معلومات|امن سيبراني|بيانات|software|developer|devops|data|cyber|cloud|backend|frontend|network|solutions? architect|system|\bot security|\bsoc\b|forensic|digital|\bai\b|machine learning|application support|applications|\bit\b|\bf5\b/],
+  ['eng', 'هندسة', /مهندس|هندس|(?<!software |data |devops |backend |product )engineer|autocad|solidworks|mechanic|electric|civil|architect(?! *-? *(cloud|solution))|surveyor|inspector|estimator|\bbim\b|qa\/qc|commissioning|welding|piping|hvac|construction|foreman/],
   ['sales', 'مبيعات وتسويق', /مبيعات|تسويق|مندوب|sales|marketing|merchant|acquisition|account manager|business development|commercial/],
   ['fin', 'مالية ومحاسبة', /محاسب|ماليه|مراجع|بنك|accountant|accounting|finance|credit|collections|audit|risk|anti-money|treasury/],
   ['hr', 'موارد بشرية وإدارة', /موارد بشريه|اداري|سكرتير|توظيف|human resources|\bhr\b|people |recruit|talent|admin|office/],
   ['care', 'خدمة عملاء', /خدمه (ال)?عملاء|كول سنتر|استقبال|customer|call center|care advisor|support|reception/],
-  ['health', 'صحة', /طبيب|ممرض|صيدلي|تمريض|مختبر|صحي|nurse|doctor|physician|pharmac|medical|clinical/],
-  ['edu', 'تعليم', /معلم|مدرس|محاضر|teacher|lecturer|tutor/],
-  ['ops', 'تشغيل ولوجستيات', /مستودع|سائق|فني|مشغل|سلامه|لوجست|warehouse|driver|technician|operator|logistics|supply|safety|hse|operations|workforce|procurement/],
+  ['hosp', 'ضيافة ومطاعم', /فندق|مطعم|شيف|باريستا|ضيافه|chef|commis|cook|waiter|waitress|barista|hotel|\bspa\b|restaurant|kitchen|housekeep|hospitality|guest|f&b|food/],
+  ['design', 'تصميم ومحتوى', /مصمم|محتوي|تصوير|graphic|designer|content|creative|video|photograph|copywriter|media|editor/],
+  ['health', 'صحة', /طبيب|ممرض|صيدلي|تمريض|مختبر|صحي|nurse|doctor|physician|pharmac|medical|clinical|registrar|therapist|psycholog|dental|radiolog|health/],
+  ['edu', 'تعليم', /معلم|مدرس|محاضر|teacher|lecturer|tutor|trainer|training specialist|instructor/],
+  ['ops', 'تشغيل ولوجستيات', /مستودع|سائق|فني|مشغل|سلامه|لوجست|warehouse|driver|technician|operator|logistics|supply|safety|hse|operations|workforce|procurement|buyer|store|valve|production|maintenance|fleet|delivery|cashier/],
+  ['mgmt', 'إدارة مشاريع واستشارات', /مدير مشروع|مشاريع|استشار|project|program|consult|analyst|strategy|governance|compliance|legal|contracts|investor|investment|pmo|process/],
 ];
 const fieldOf = t => { const n = norm(t); return (FIELDS.find(f => f[2].test(n)) || ['other'])[0]; };
 
@@ -61,6 +64,7 @@ function parseAd(text) {
   if (!email && !url && phone) warn.push('التقديم عن طريق رقم جوال فقط. تأكد من الجهة قبل ترسل بياناتك.');
   return { title, company, city: cityAr(raw), regions: findRegions(raw), email, url, phone, warn, fresh: isFresh(raw), field: fieldOf(title + ' ' + raw.slice(0, 200)) };
 }
-const api = { REGIONS, FIELDS, norm, findRegions, findCity: cityAr, isSaudi, isFresh, fieldOf, parseAd };
+const rawCity = t => { const c = findCity(t); return /[a-z]/.test(c) ? c.replace(/\b[a-z]/g, x => x.toUpperCase()) : c; };
+const api = { rawCity, REGIONS, FIELDS, norm, findRegions, findCity: cityAr, isSaudi, isFresh, fieldOf, parseAd };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SA = api;
 })(typeof window !== 'undefined' ? window : globalThis);
