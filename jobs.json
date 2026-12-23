@@ -1,0 +1,311 @@
+{
+ "updated": "2026-12-23T17:47:00.000Z",
+ "sources": [
+  {
+   "name": "تمارا",
+   "page": "https://job-boards.eu.greenhouse.io/tamara",
+   "ok": true,
+   "count": 21,
+   "checked": "2026-12-23"
+  },
+  {
+   "name": "Workable",
+   "page": "https://jobs.workable.com",
+   "ok": false,
+   "count": 0,
+   "checked": ""
+  }
+ ],
+ "jobs": [
+  {
+   "id": "greenhouse:tamara:4997585101",
+   "title": "Tamara Builders Program",
+   "company": "تمارا",
+   "city": "الرياض",
+   "regions": [
+    "riyadh"
+   ],
+   "url": "https://job-boards.eu.greenhouse.io/tamara/jobs/4997585101",
+   "field": "other",
+   "fresh": true,
+   "src": "official",
+   "date": ""
+  },
+  {
+   "id": "greenhouse:tamara:4996993101",
+   "title": "Tamara Internship Program",
+   "company": "تمارا",
+   "city": "الرياض",
+   "regions": [
+    "riyadh"
+   ],
+   "url": "https://job-boards.eu.greenhouse.io/tamara/jobs/4996993101",
+   "field": "other",
+   "fresh": true,
+   "src": "official",
+   "date": ""
+  },
+  {
+   "id": "greenhouse:tamara:4939592101",
+   "title": "Customer Care Advisor (Tamheer)",
+   "company": "تمارا",
+   "city": "الرياض",
+   "regions": [
+    "riyadh"
+   ],
+   "url": "https://job-boards.eu.greenhouse.io/tamara/jobs/4939592101",
+   "field": "care",
+   "fresh": true,
+   "src": "official",
+   "date": ""
+  },
+  {
+   "id": "greenhouse:tamara:5074093101",
+   "title": "Collections Operation Associate",
+   "company": "تمارا",
+   "city": "",
+   "regions": [],
+   "url": "https://job-boards.eu.greenhouse.io/tamara/jobs/5074093101",
+   "field": "fin",
+   "fresh": false,
+   "src": "official",
+   "date": ""
+  },
+  {
+   "id": "greenhouse:tamara:5074103101",
+   "title": "Collections Operations Lead",
+   "company": "تمارا",
+   "city": "",
+   "regions": [],
+   "url": "https://job-boards.eu.greenhouse.io/tamara/jobs/5074103101",
+   "field": "fin",
+   "fresh": false,
+   "src": "official",
+   "date": ""
+  },
+  {
+   "id": "greenhouse:tamara:5047640101",
+   "title": "Collections Team Lead",
+   "company": "تمارا",
+   "city": "الرياض",
+   "regions": [
+    "riyadh"
+   ],
+   "url": "https://job-boards.eu.greenhouse.io/tamara/jobs/5047640101",
+   "field": "fin",
+   "fresh": false,
+   "src": "official",
+   "date": ""
+  },
+  {
+   "id": "greenhouse:tamara:5060315101",
+   "title": "Credit Operations Associate",
+   "company": "تمارا",
+   "city": "الرياض",
+   "regions": [
+    "riyadh"
+   ],
+   "url": "https://job-boards.eu.greenhouse.io/tamara/jobs/5060315101",
+   "field": "fin",
+   "fresh": false,
+   "src": "official",
+   "date": ""
+  },
+  {
+   "id": "greenhouse:tamara:5080436101",
+   "title": "Quality Assurance Specialist",
+   "company": "تمارا",
+   "city": "الرياض",
+   "regions": [
+    "riyadh"
+   ],
+   "url": "https://job-boards.eu.greenhouse.io/tamara/jobs/5080436101",
+   "field": "other",
+   "fresh": false,
+   "src": "official",
+   "date": ""
+  },
+  {
+   "id": "greenhouse:tamara:4999809101",
+   "title": "Senior Product Manager - LMS",
+   "company": "تمارا",
+   "city": "الرياض",
+   "regions": [
+    "riyadh"
+   ],
+   "url": "https://job-boards.eu.greenhouse.io/tamara/jobs/4999809101",
+   "field": "other",
+   "fresh": false,
+   "src": "official",
+   "date": ""
+  },
+  {
+   "id": "greenhouse:tamara:5060265101",
+   "title": "Associate Trust & Safety Investigator",
+   "company": "تمارا",
+   "city": "الرياض",
+   "regions": [
+    "riyadh"
+   ],
+   "url": "https://job-boards.eu.greenhouse.io/tamara/jobs/5060265101",
+   "field": "ops",
+   "fresh": false,
+   "src": "official",
+   "date": ""
+  },
+  {
+   "id": "greenhouse:tamara:4897236101",
+   "title": "Fraud Investigator",
+   "company": "تمارا",
+   "city": "الرياض",
+   "regions": [
+    "riyadh"
+   ],
+   "url": "https://job-boards.eu.greenhouse.io/tamara/jobs/4897236101",
+   "field": "other",
+   "fresh": false,
+   "src": "official",
+   "date": ""
+  },
+  {
+   "id": "greenhouse:tamara:5060267101",
+   "title": "Senior Trust & Safety Investigator",
+   "company": "تمارا",
+   "city": "الرياض",
+   "regions": [
+    "riyadh"
+   ],
+   "url": "https://job-boards.eu.greenhouse.io/tamara/jobs/5060267101",
+   "field": "ops",
+   "fresh": false,
+   "src": "official",
+   "date": ""
+  },
+  {
+   "id": "greenhouse:tamara:5060261101",
+   "title": "Trust & Safety Investigator",
+   "company": "تمارا",
+   "city": "الرياض",
+   "regions": [
+    "riyadh"
+   ],
+   "url": "https://job-boards.eu.greenhouse.io/tamara/jobs/5060261101",
+   "field": "ops",
+   "fresh": false,
+   "src": "official",
+   "date": ""
+  },
+  {
+   "id": "greenhouse:tamara:5060271101",
+   "title": "Trust & Safety Quality Analyst",
+   "company": "تمارا",
+   "city": "الرياض",
+   "regions": [
+    "riyadh"
+   ],
+   "url": "https://job-boards.eu.greenhouse.io/tamara/jobs/5060271101",
+   "field": "ops",
+   "fresh": false,
+   "src": "official",
+   "date": ""
+  },
+  {
+   "id": "greenhouse:tamara:5060275101",
+   "title": "Trust & Safety Team Lead",
+   "company": "تمارا",
+   "city": "الرياض",
+   "regions": [
+    "riyadh"
+   ],
+   "url": "https://job-boards.eu.greenhouse.io/tamara/jobs/5060275101",
+   "field": "ops",
+   "fresh": false,
+   "src": "official",
+   "date": ""
+  },
+  {
+   "id": "greenhouse:tamara:5060273101",
+   "title": "Workforce Analyst",
+   "company": "تمارا",
+   "city": "الرياض",
+   "regions": [
+    "riyadh"
+   ],
+   "url": "https://job-boards.eu.greenhouse.io/tamara/jobs/5060273101",
+   "field": "ops",
+   "fresh": false,
+   "src": "official",
+   "date": ""
+  },
+  {
+   "id": "greenhouse:tamara:4923367101",
+   "title": "Senior Product Manager - Card Issuance",
+   "company": "تمارا",
+   "city": "الرياض",
+   "regions": [
+    "riyadh"
+   ],
+   "url": "https://job-boards.eu.greenhouse.io/tamara/jobs/4923367101",
+   "field": "other",
+   "fresh": false,
+   "src": "official",
+   "date": ""
+  },
+  {
+   "id": "greenhouse:tamara:5085172101",
+   "title": "People Business Partner",
+   "company": "تمارا",
+   "city": "الرياض",
+   "regions": [
+    "riyadh"
+   ],
+   "url": "https://job-boards.eu.greenhouse.io/tamara/jobs/5085172101",
+   "field": "hr",
+   "fresh": false,
+   "src": "official",
+   "date": ""
+  },
+  {
+   "id": "greenhouse:tamara:4964015101",
+   "title": "Head of Anti-Money Laundering (AML) - Saudi National",
+   "company": "تمارا",
+   "city": "الرياض",
+   "regions": [
+    "riyadh"
+   ],
+   "url": "https://job-boards.eu.greenhouse.io/tamara/jobs/4964015101",
+   "field": "fin",
+   "fresh": false,
+   "src": "official",
+   "date": ""
+  },
+  {
+   "id": "greenhouse:tamara:4888258101",
+   "title": "Senior Credit Manager",
+   "company": "تمارا",
+   "city": "الرياض",
+   "regions": [
+    "riyadh"
+   ],
+   "url": "https://job-boards.eu.greenhouse.io/tamara/jobs/4888258101",
+   "field": "fin",
+   "fresh": false,
+   "src": "official",
+   "date": ""
+  },
+  {
+   "id": "greenhouse:tamara:5027483101",
+   "title": "Associate Product Designer - Builders Program",
+   "company": "تمارا",
+   "city": "الرياض",
+   "regions": [
+    "riyadh"
+   ],
+   "url": "https://job-boards.eu.greenhouse.io/tamara/jobs/5027483101",
+   "field": "tech",
+   "fresh": true,
+   "src": "official",
+   "date": ""
+  }
+ ]
+}

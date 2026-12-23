@@ -1,0 +1,40 @@
+name: تحديث الوظايف ونشر الموقع
+on:
+  schedule:
+    - cron: '17 */6 * * *' # أربع مرات يوميًا
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: site
+  cancel-in-progress: false
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: تحديث الوظايف
+        if: github.event_name != 'push'
+        run: node scripts/fetch-jobs.js
+      - name: حفظ القائمة
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add jobs.json
+          git diff --cached --quiet || (git commit -q -m "تحديث الوظايف" && git pull -q --rebase && git push -q)
+      - name: تجهيز ملفات الموقع
+        run: mkdir _site && cp -r index.html jobs.json js vendor LICENSE _site/
+      - uses: actions/upload-pages-artifact@v3
+      - id: deploy
+        uses: actions/deploy-pages@v4

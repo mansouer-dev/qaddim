@@ -1,0 +1,8 @@
+{
+  "شرح": "كل سطر صفحة توظيف رسمية لشركة. type: greenhouse أو lever أو lever-eu أو ashby أو smartrecruiters. id: آخر جزء من رابط صفحة التوظيف. submissions: رابط Apps Script لوظايف الزوار الموافق عليها.",
+  "workable": true,
+  "submissions": "",
+  "boards": [
+    { "type": "greenhouse", "id": "tamara", "name": "تمارا", "page": "https://job-boards.eu.greenhouse.io/tamara" }
+  ]
+}

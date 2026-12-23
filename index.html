@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>قدّم للسيرة والوظايف</title>
+<meta name="claude:search" content="أداة عربية مجانية ترتب السيرة الذاتية بصيغة تقرأها أنظمة ATS وتطلعها PDF أو Word بروابط قابلة للضغط، وتقارنها بإعلان الوظيفة، وتعرض وظايف السعودية حسب المنطقة. تصميم أبيض وأسود مع أصفر قلم التظليل. CV builder, resume maker, Saudi jobs board.">
+<meta name="description" content="رتّب سيرتك بصيغة تقرأها أنظمة ATS وحمّلها PDF أو Word مجانًا، وشوف وظايف السعودية حسب منطقتك.">
+<meta property="og:title" content="قدّم: سيرتك جاهزة ووظايف منطقتك"><meta property="og:description" content="أداة عربية مجانية ترتب السيرة وتعرض وظايف السعودية منطقة منطقة.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151513);--ink:light-dark(#12110d,#f4f2e8);--soft:light-dark(#5c5a50,#b3b0a2);--line:light-dark(#d9d7cb,#3a3932);--field:light-dark(#fff,#201f1b);--hi:#ffe100;--on:#12110d;--bad:light-dark(#b3261e,#ff9d94);--ok:light-dark(#1c6b3a,#8fdcaa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Alexandria,"IBM Plex Sans Arabic",sans-serif;line-height:1.25;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,50px);font-weight:800}h2{font-size:22px;font-weight:800}h3{font-size:17px;font-weight:600}p{margin:0}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+button,.btn{font-family:inherit;font-weight:600;font-size:16px;line-height:1.3;min-height:46px;padding:10px 18px;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,.btn:hover{background:light-dark(#f2f0e4,#2b2a24)}.main{background:var(--ink);color:var(--bg)}.main:hover{background:light-dark(#3a382f,#fff)}
+.plain{border-color:transparent;padding-inline:10px;text-decoration:underline;text-underline-offset:4px}
+input,textarea,select{font-family:inherit;font-size:16px;line-height:1.5;width:100%;min-height:46px;padding:9px 12px;border:1.5px solid light-dark(#8d8a7c,#6d6a5e);border-radius:4px;background:var(--field);color:var(--ink)}textarea{resize:vertical;display:block}
+:focus-visible{outline:3px solid light-dark(#12110d,#ffe100);outline-offset:2px}label{display:block;font-weight:600;font-size:15px}label>input,label>textarea,label>select{margin-top:4px;font-weight:400}
+[hidden]{display:none!important}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}small,.s{font-size:14px;color:var(--soft);font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink)}
+header .w{display:flex;align-items:center;gap:18px;min-height:60px}
+.logo{font:800 25px Alexandria,sans-serif;color:var(--on);background:linear-gradient(transparent 12%,var(--hi) 12% 90%,transparent 90%);padding:0 8px;text-decoration:none}
+nav{display:flex;margin-inline-start:auto;gap:4px}nav a{color:var(--ink);text-decoration:none;font-weight:600;padding:12px 14px;border-bottom:4px solid transparent}nav a[aria-current]{border-color:var(--hi)}
+.hero{background:var(--hi);color:var(--on)}.hero .w{padding-block:clamp(24px,5vw,52px);display:grid;gap:18px}.hero p{max-width:60ch;font-size:17px}
+.hero button{border-color:var(--on);color:var(--on)}.hero button:hover{background:#fff}.hero .main{background:var(--on);color:#fff}.hero .main:hover{background:#3a382f}
+</style>
+<header><div class="w"><a class="logo" href="#cv">قدّم</a><nav aria-label="الأقسام"><a href="#cv" id="n-cv">سيرتي</a><a href="#jobs" id="n-jobs">الوظايف</a></nav></div></header>
+
+<main id="v-cv">
+<section class="hero"><div class="w">
+  <h1>رتّب سيرتك عشان تنقرأ صح</h1>
+  <p>ارفع سيرتك القديمة أو اكتبها من الصفر، وخذها PDF مرتب تقدر أنظمة فرز السير (ATS) تقرأه. بياناتك تبقى في جهازك.</p>
+  <div class="row"><button class="main" id="b-up">ارفع سيرتي (PDF أو Word)</button><button id="b-paste">الصق نص سيرتي</button><button id="b-new">أبدأ من الصفر</button><input type="file" id="cv-file" accept=".pdf,.docx,.txt" hidden></div>
+  <div id="pastebox" hidden><label>الصق نص سيرتك هنا<textarea id="cv-paste" rows="6"></textarea></label><div class="row" style="margin-top:10px"><button class="main" id="b-parse">رتّبها لي</button></div></div>
+</div></section>
+<style>
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:clamp(20px,4vw,52px);padding-block:28px 60px;align-items:start}
+.side{position:sticky;top:80px;display:grid;gap:14px}
+fieldset{border:0;border-top:2px solid var(--ink);margin:0 0 30px;padding:16px 0 0;display:grid;gap:14px}legend{float:right;width:100%;font:800 20px Alexandria,sans-serif;padding:0}legend+*{clear:both}
+.item{display:grid;gap:12px;padding:14px;border:1.5px solid var(--line);border-radius:4px}.tools{display:flex;gap:6px;justify-content:flex-end}.tools button{min-height:44px;padding:6px 12px;border-width:1.5px;border-color:var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:44px;font-size:14px;padding:6px 12px;border-width:1.5px;border-color:var(--line);font-weight:400}
+.desk{background:light-dark(#eceade,#2a2923);padding:clamp(10px,2vw,22px);max-height:calc(100vh - 210px);overflow:auto;border-radius:4px}
+.paper{background:#fff;color:#141414;padding:7% 8%;min-height:480px;font-size:clamp(11px,1.05vw,13px);line-height:1.6;box-shadow:0 2px 10px #0003}.paper *{min-width:auto}
+.paper .nm{font-size:1.75em;font-weight:700;line-height:1.35}.paper h4{font-size:1.15em;margin:.9em 0 .35em;border-bottom:1px solid #141414;line-height:1.5}.paper .rw{display:flex;justify-content:space-between;gap:14px}.paper .rw span:last-child{white-space:nowrap}.paper .bl{padding-inline-start:1.1em;position:relative}.paper .bl::before{content:"•";position:absolute;inset-inline-start:0}.paper a{color:inherit}.paper div{overflow-wrap:anywhere}.paper mark{background:var(--hi);color:inherit}
+.ex{opacity:.62}.lang{display:inline-flex;border:2px solid var(--ink);border-radius:4px}.lang button{border:0;border-radius:0;min-height:44px}.lang [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}.checks li{display:grid;grid-template-columns:22px 1fr;gap:8px}.checks svg{width:20px;margin-top:4px}
+.kw{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:6px 0 0}.kw li{padding:3px 10px;border-radius:3px;border:1.5px solid var(--line)}.kw .in{background:var(--hi);color:var(--on);border-color:var(--hi)}
+.bar{display:none}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr);padding-bottom:110px}.side{position:static}.desk{max-height:none}.paper{font-size:12px}.bar{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;position:fixed;inset:auto 0 0;background:var(--bg);border-top:2px solid var(--ink);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));z-index:4}}
+</style>
+<div class="w cols">
+  <form id="form" autocomplete="on" onsubmit="return false">
+    <div class="row" style="margin-bottom:22px"><span>لغة السيرة</span><span class="lang"><button type="button" id="l-ar">عربي</button><button type="button" id="l-en">English</button></span><button type="button" class="plain" id="b-clear">امسح الكل</button></div>
+    <fieldset><legend>بياناتك</legend>
+      <div class="g2"><label>الاسم الكامل<input id="f-name" data-k="name" autocomplete="name"></label><label>المسمى المهني<input id="f-title" data-k="title" placeholder="مثال: مهندس ميكانيكي"></label></div>
+      <div class="g2"><label>الجوال<input id="f-phone" data-k="phone" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="05xxxxxxxx"></label><label>الإيميل<input id="f-email" data-k="email" type="email" dir="ltr" autocomplete="email"></label></div>
+      <div class="g2"><label>المدينة<input id="f-city" data-k="city"></label><label>رابط لنكدن<input id="f-linkedin" data-k="linkedin" dir="ltr" placeholder="linkedin.com/in/..."></label></div>
+      <label>رابط أعمالك (اختياري)<input id="f-link" data-k="link" dir="ltr" placeholder="github.com/... أو موقعك"></label>
+    </fieldset>
+    <fieldset><legend>النبذة</legend><label>من سطرين إلى أربعة: من أنت، وش تتقن، ووش تبحث عنه<textarea id="f-summary" data-k="summary" rows="4"></textarea></label></fieldset>
+    <fieldset><legend>الخبرات والتدريب</legend><div class="chips" id="verbs" aria-label="بدايات قوية"></div><div id="L-exp" style="display:grid;gap:12px"></div><button type="button" data-add="exp">أضف خبرة أو تدريب</button></fieldset>
+    <fieldset><legend>التعليم</legend><div id="L-edu" style="display:grid;gap:12px"></div><button type="button" data-add="edu">أضف مؤهل</button></fieldset>
+    <fieldset><legend>المشاريع</legend><p class="s">مهمة جدًا للطالب وحديث التخرج، لأنها تعوض قلة الخبرة.</p><div id="L-projects" style="display:grid;gap:12px"></div><button type="button" data-add="projects">أضف مشروع</button></fieldset>
+    <fieldset><legend>المهارات والباقي</legend>
+      <label>المهارات، بينها فاصلة<textarea id="f-skills" data-k="skills" rows="2" placeholder="SolidWorks، Excel، خدمة العملاء"></textarea></label>
+      <label>اللغات، بينها فاصلة<input id="f-langs" data-k="langs" placeholder="العربية (اللغة الأم)، الإنجليزية (متوسط)"></label>
+      <label>الدورات والشهادات والأنشطة، كل وحدة في سطر<textarea id="f-certs" data-k="certs" rows="3"></textarea></label>
+    </fieldset>
+    <fieldset id="match"><legend>قارنها بإعلان الوظيفة</legend>
+      <label>الصق نص الإعلان كامل<textarea id="ad" rows="5"></textarea></label>
+      <div id="kw"><p class="s">بنظلل الكلمات اللي في سيرتك، ونوريك الناقصة.</p></div>
+      <div><button type="button" id="b-prompt">انسخ طلب جاهز لأي ذكاء اصطناعي</button><p class="s" style="margin-top:6px">ينسخ سيرتك مع الإعلان وتعليمات الصياغة بدون اختلاق. الصقه في الأداة اللي تستخدمها. النص بيوصل للأداة اللي تختارها.</p></div>
+    </fieldset>
+  </form>
+  <aside class="side" id="preview">
+    <div class="row"><button class="main" data-dl="pdf">حمّل PDF</button><button data-dl="docx">حمّل Word</button><span class="s" id="exnote">هذا مثال، ويختفي أول ما تكتب.</span></div>
+    <div class="desk" tabindex="0" aria-label="معاينة السيرة"><div class="paper" id="paper"></div></div>
+    <details id="chk" open><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center"><h3 id="chk-t">فحص السيرة</h3></summary><ul class="checks" id="checks"></ul><p class="s" style="margin-top:10px">هذا فحص لوضوح السيرة، مو درجة ATS رسمية. كل شركة لها نظامها ومعاييرها.</p></details>
+    <section><h3>وش تقرأ الأنظمة من ملفك؟</h3><p class="s" style="margin:4px 0 10px">نطلع الـPDF ونقرأه آليًا قدامك، ونشيك إن كل خانة وصلت.</p><button id="b-read">اختبر ملفي</button><div id="readout" role="status" style="margin-top:12px"></div><details style="margin-top:8px"><summary style="min-height:44px;cursor:pointer;padding-top:10px">الأنظمة اللي راعيناها</summary><p class="s">Workday وTaleo وSuccessFactors وGreenhouse وLever وiCIMS وWorkable. القواعد اللي طبقناها: عمود واحد، بدون جداول ولا صور ولا أيقونات، عناوين أقسام معروفة، بيانات التواصل داخل الصفحة مو في الترويسة، كل تاريخ في سطره، ونص حقيقي ينسخ. ما جربنا الملف داخل هذه الأنظمة نفسها.</p></details></section>
+  </aside>
+</div>
+<div class="bar"><button id="b-see">المعاينة</button><button class="main" data-dl="pdf">حمّل PDF</button></div>
+</main>
+
+<main id="v-jobs" hidden>
+<style>
+.find{display:grid;grid-template-columns:2fr 1fr auto;gap:10px;align-items:end}.hero input,.hero select{background:#fff;color:#12110d;border-color:#12110d;color-scheme:light}
+.tick{display:flex;align-items:center;gap:8px;min-height:46px;font-weight:600}.tick input{width:22px;min-height:22px;margin:0;accent-color:#12110d}
+.regs{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));border-top:2px solid var(--ink);border-inline-start:1px solid var(--line);margin-block:26px}
+.regs button{border:0;border-inline-end:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;display:flex;justify-content:space-between;padding:12px;text-align:start;min-height:58px;font-size:15px}.regs b{font:800 19px Alexandria,sans-serif}.regs .z b{color:var(--soft);font-weight:600;font-size:15px}.regs [aria-pressed=true]{background:var(--hi);color:var(--on)}.regs [aria-pressed=true] b{color:var(--on)}
+.jl{list-style:none;margin:0;padding:0}.jl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;padding:16px 0;border-bottom:1px solid var(--line);align-items:center}.jl h3{unicode-bidi:plaintext;text-align:right}.tag{background:var(--hi);color:var(--on);padding:1px 8px;border-radius:2px;font-size:14px}
+.live{background:light-dark(#f4f2e6,#211f19);padding:20px;border-radius:4px;display:grid;gap:12px;margin-bottom:28px}
+dialog{border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);width:min(620px,calc(100vw - 24px));max-height:88vh;overflow:auto;padding:20px}dialog::backdrop{background:#000a}dialog form{display:grid;gap:14px}.warn{color:var(--bad);font-weight:600}
+#toast{position:fixed;inset:auto 16px 92px;margin:auto;width:fit-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:4px;z-index:9;display:flex;gap:14px;align-items:center}#toast button{color:inherit;border-color:currentColor;min-height:44px;background:none}
+footer{border-top:2px solid var(--ink);padding-block:22px 110px}footer a{color:inherit}
+@media(max-width:640px){.find{grid-template-columns:1fr 1fr}.find>:first-child{grid-column:1/-1}.regs{grid-template-columns:repeat(3,minmax(0,1fr))}.regs button{padding:8px;min-height:52px;font-size:14px;gap:4px}.regs b{font-size:16px}.jl li{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="hero"><div class="w">
+  <h1>وظايف السعودية، منطقة منطقة</h1>
+  <div class="find"><label>ابحث<input id="q" placeholder="محاسب، مهندس، sales"></label><label>المجال<select id="fld"><option value="">كل المجالات</option></select></label><label class="tick"><input type="checkbox" id="fresh">تدريب ومبتدئين</label></div>
+</div></section>
+<div class="w">
+  <div class="regs" id="regs"></div>
+  <section class="live"><h2 id="live-t"></h2><p>يفتح لك أحدث منشورات الـHR والاستقطاب من آخر 24 ساعة، بحسابك أنت.</p><div class="row" id="live"></div><div class="row"><button id="b-add">لقيت إعلان؟ الصقه هنا</button></div></section>
+  <div class="row" style="justify-content:space-between"><h2 id="jobs-t"></h2><span class="s" id="upd"></span></div>
+  <ul class="jl" id="jl"></ul><div class="row" style="margin-block:18px 40px"><button id="b-more" hidden>عرض المزيد</button></div>
+</div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlg-t"><form id="addf" onsubmit="return false"><h2 id="dlg-t">أضف إعلان وظيفة</h2>
+  <label>الصق نص الإعلان<textarea id="a-text" rows="5" placeholder="انسخ التغريدة أو المنشور كامل مع الرابط"></textarea></label>
+  <div class="g2"><label>المسمى<input id="a-title"></label><label>الجهة<input id="a-company"></label><label>المدينة<input id="a-city"></label><label>رابط الإعلان أو التقديم<input id="a-url" dir="ltr" inputmode="url"></label></div>
+  <label>إيميل التقديم<input id="a-email" dir="ltr" inputmode="email"></label>
+  <div id="a-warn" class="warn" role="status"></div><p class="s" id="a-note"></p>
+  <div class="row"><button class="main" id="a-save" type="submit">أضف الإعلان</button><button type="button" id="a-x">إلغاء</button></div></form></dialog>
+<footer><div class="w row" style="justify-content:space-between"><span>صنع بواسطة منصور <a href="https://x.com/mansouer_" dir="ltr">@mansouer_</a></span><span class="s">مجاني ومفتوح المصدر. لا ترسل فلوس ولا بيانات بنكية لأي جهة توظيف.</span></div></footer>
+<div id="toast" role="status" hidden></div>
+<script>window.QD={submitUrl:''}</script>
+<script src="js/regions.js"></script><script src="js/keywords.js"></script><script src="js/files.js"></script><script src="js/cv.js"></script><script src="js/jobs.js"></script>
+</body></html>
