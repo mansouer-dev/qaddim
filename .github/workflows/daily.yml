@@ -1,7 +1,8 @@
 name: تحديث الوظايف ونشر الموقع
 on:
   schedule:
-    - cron: '17 * * * *' # كل ساعة، ليل ونهار
+    # ثلاث مواعيد في الساعة: لو GitHub فوّت واحد يلحقه اللي بعده. السحب نفسه مرة في الساعة (خطوة «هل حان الوقت؟»)
+    - cron: '7,27,47 * * * *'
   push:
     branches: [main]
   workflow_dispatch:
@@ -23,18 +24,36 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - name: هل حان الوقت؟
+        id: due
+        run: |
+          age=$(node -p "Math.floor((Date.now() - Date.parse(require('./jobs.json').updated)) / 6e4)")
+          fetch=no; [ "$age" -ge 50 ] && fetch=yes; [ "$EVENT" = workflow_dispatch ] && fetch=yes
+          publish=yes; [ "$EVENT" = schedule ] && publish=$fetch
+          echo "عمر القائمة $age دقيقة، سحب: $fetch، نشر: $publish"
+          echo "fetch=$fetch" >> "$GITHUB_OUTPUT"; echo "publish=$publish" >> "$GITHUB_OUTPUT"
+        env: { EVENT: '${{ github.event_name }}' }
       - name: تحديث الوظايف
-        if: github.event_name != 'push'
+        if: steps.due.outputs.fetch == 'yes'
         run: node scripts/fetch-jobs.js
       - name: حفظ القائمة
-        if: github.event_name != 'push'
+        if: steps.due.outputs.fetch == 'yes'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add jobs.json
           git diff --cached --quiet || (git commit -q -m "تحديث الوظايف" && git pull -q --rebase && git push -q)
       - name: تجهيز ملفات الموقع
+        if: steps.due.outputs.publish == 'yes'
         run: mkdir _site && cp -r index.html jobs.json js vendor LICENSE _site/
       - uses: actions/upload-pages-artifact@v3
+        if: steps.due.outputs.publish == 'yes'
       - id: deploy
+        if: steps.due.outputs.publish == 'yes'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # لو تعثر النشر من جهة GitHub، ننتظر دقيقة ونعيد
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 60
+      - if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
