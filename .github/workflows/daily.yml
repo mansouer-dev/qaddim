@@ -1,7 +1,7 @@
 name: تحديث الوظايف ونشر الموقع
 on:
   schedule:
-    - cron: '17 */6 * * *' # أربع مرات يوميًا
+    - cron: '17 * * * *' # كل ساعة، ليل ونهار
   push:
     branches: [main]
   workflow_dispatch:

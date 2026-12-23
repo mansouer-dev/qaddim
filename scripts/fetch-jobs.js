@@ -37,7 +37,22 @@ async function workable(stream) {
   if (!end || !total) throw new Error('الملف وصل ناقص'); console.log(`Workable: ${total} وظيفة بالعالم، ${out.length} بالسعودية`); return out;
 }
 
-async function run(cfg, old, getter, feed) {
+/* خلاصات RSS العامة لمواقع الوظايف. ناخذ العنوان والتاريخ والتصنيف فقط، والرابط يودي لصفحة الموقع الأصلي. ما ننسخ نص الإعلان. */
+const FEED_DAYS = 30, NOT_JOB = /دبلوم|قبول|دراسات عليا|ماجستير|اختبار|ابتعاث|دوره |دورات|مواعيد|نتائج|عروض/, IS_JOB = /وظيف|وظائف|توظيف|تدريب تعاوني|التدريب التعاوني|تمهير|شاغر|فرص|تدريب منتهي/;
+function readFeed(xml, f) {
+  const out = [];
+  for (const x of xml.split(/<item>/).slice(1)) {
+    const title = ent(tag(x, 'title')).replace(/\s+/g, ' ').trim().slice(0, 170), url = ent(tag(x, 'link')), date = day(tag(x, 'pubDate')), n = SA.norm(title);
+    if (!title || !/^https:\/\//.test(url) || !date || (NOT_JOB.test(n) && !IS_JOB.test(n))) continue;
+    const cats = [...x.matchAll(/<category>(?:<!\[CDATA\[)?([^\]<]*)/g)].map(m => ent(m[1]).replace(/_/g, ' ')), where = [title, ...cats].join(' | ');
+    const all = SA.everywhere(title), regions = all ? SA.REGIONS.map(r => r.id) : SA.findRegions(where), field = SA.fieldOf(title);
+    out.push({ id: 'f:' + url, title, company: (title.match(/^(.{3,70}?)\s+(?:تعلن|يعلن|توفر|يوفر|تطرح|يطرح|تفتح|يفتح|تطلق|يطلق)/) || [])[1] || '', city: all ? 'جميع المناطق' : regions.length > 1 ? 'عدة مناطق' : SA.findCity(title) || SA.findCity(where), regions, url, date, field: field === 'other' ? SA.fieldOf(cats.filter(c => !/بكالوريوس|ثانويه|دبلوم/.test(SA.norm(c))).join(' ')) : field, fresh: SA.isFresh(where), src: 'feed', via: f.name });
+  }
+  return out;
+}
+const getText = async url => { const r = await fetch(url, { signal: AbortSignal.timeout(30000), headers: { accept: 'application/rss+xml', 'user-agent': 'qaddim-jobs (+https://github.com/mansouer-dev/qaddim)' } }); if (!r.ok) throw new Error(`${r.status}`); return r.text(); };
+
+async function run(cfg, old, getter, feed, text = getText) {
   if (getter) get = getter;
   const jobs = [], sources = [], seen = new Map(old.jobs.map(j => [j.id, j]));
   for (const b of cfg.boards) {
@@ -54,9 +69,15 @@ async function run(cfg, old, getter, feed) {
   }
   if (cfg.workable) {
     const last = old.sources.find(s => s.name === 'Workable');
-    if (!feed && last?.ok && Date.now() - last.at < 61 * 60e3) { jobs.push(...old.jobs.filter(j => j.src === 'workable')); sources.push(last); console.log('Workable: مسموح مرة كل ساعة، والقائمة حديثة'); }
+    if (!feed && last?.ok && Date.now() - last.at < 5.5 * 36e5) { jobs.push(...old.jobs.filter(j => j.src === 'workable')); sources.push(last); console.log('Workable: القائمة حديثة، نحدّثها كل ست ساعات'); }
     else try { const at = Date.now(), w = await workable(feed); jobs.push(...w); sources.push({ name: 'Workable', page: 'https://jobs.workable.com', ok: true, count: w.length, checked: today, at }); }
     catch (e) { const keep = old.jobs.filter(j => j.src === 'workable' && (Date.now() - new Date(j.date)) / 864e5 <= MAX_AGE + 7); jobs.push(...keep); sources.push({ name: 'Workable', page: 'https://jobs.workable.com', ok: false, count: keep.length, checked: old.sources.find(s => s.name === 'Workable')?.checked || '' }); console.log(`::warning::Workable ما تحدّث: ${e.message}`); }
+  }
+  for (const f of cfg.feeds || []) { // نضيف الجديد على إعلانات آخر 30 يوم، لأن الخلاصة تعرض آخر عشرة فقط
+    const before = old.jobs.filter(j => j.via === f.name && (Date.now() - new Date(j.date)) / 864e5 <= FEED_DAYS); let ok = true, now = [];
+    try { const xml = await text(f.url); if (!xml.includes('</rss>')) throw new Error('الخلاصة ناقصة'); now = readFeed(xml, f); } catch (e) { ok = false; console.log(`::warning::${f.name} ما تحدّث: ${e.message}`); }
+    const ids = new Set(now.map(j => j.id)), both = [...now, ...before.filter(j => !ids.has(j.id))]; jobs.push(...both);
+    sources.push({ name: f.name, page: f.page, ok, count: both.length, checked: ok ? today : old.sources.find(s => s.name === f.name)?.checked || '' });
   }
   if (cfg.submissions) {
     try {

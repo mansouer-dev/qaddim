@@ -1,6 +1,11 @@
 {
   "شرح": "كل سطر صفحة توظيف رسمية لشركة. type: greenhouse أو lever أو lever-eu أو ashby أو smartrecruiters. id: آخر جزء من رابط صفحة التوظيف. submissions: رابط Apps Script لوظايف الزوار الموافق عليها.",
   "workable": true,
+  "feeds": [
+    { "name": "ساحة الوظائف", "url": "https://linkedksa.com/feed/", "page": "https://linkedksa.com" },
+    { "name": "وظائف اليوم", "url": "https://wzaifs.com/feed", "page": "https://wzaifs.com" },
+    { "name": "تطبيق وظائف السعودية", "url": "https://saudijobs.app/feed", "page": "https://saudijobs.app" }
+  ],
   "submissions": "",
   "boards": [
     { "type": "greenhouse", "id": "tamara", "name": "تمارا", "page": "https://job-boards.eu.greenhouse.io/tamara" }

@@ -7,7 +7,7 @@ const REGIONS = [
   ['madinah', 'المدينة المنورة', 'Madinah', 'المدينة المنورة|ينبع|العلا|madinah|medina|yanbu|alula|al-ula'],
   ['qassim', 'القصيم', 'Qassim', 'القصيم|بريدة|عنيزة|الرس|البكيرية|البدائع|البدايع|المذنب|qassim|buraydah|buraidah|unaizah|al[- ]?rass'],
   ['asir', 'عسير', 'Asir', 'عسير|أبها|خميس مشيط|بيشة|محايل|النماص|asir|aseer|abha|khamis|bisha'],
-  ['tabuk', 'تبوك', 'Tabuk', 'تبوك|نيوم|ضباء|أملج|tabuk|neom|duba|umluj|red sea project'],
+  ['tabuk', 'تبوك', 'Tabuk', 'تبوك|نيوم|ضباء|أملج|البحر الأحمر|tabuk|neom|duba|umluj|red sea project'],
   ['hail', 'حائل', 'Hail', "حائل|hail|ha'il"],
   ['jazan', 'جازان', 'Jazan', 'جازان|جيزان|صبيا|أبو عريش|بيش|jazan|jizan|sabya|gizan'],
   ['najran', 'نجران', 'Najran', 'نجران|شرورة|najran|sharurah'],
@@ -24,6 +24,9 @@ const SAUDI = /السعوديه|المملكه|saudi|ksa/;
 
 /** يرجع رموز المناطق المذكورة في النص */
 function findRegions(text) { const t = norm(text), out = REGIONS.filter(r => r.re.test(t)).map(r => r.id); if (REMOTE.test(t)) out.push('remote'); return out; }
+const EVERY = /جميع (ال)?مناطق|جميع مدن|مختلف (ال)?مناطق|كافه (ال)?مناطق/;
+/** إعلان لكل مناطق المملكة */
+const everywhere = t => EVERY.test(norm(t));
 function findCity(text) { const t = norm(text); for (const r of REGIONS) { const m = t.match(r.re); if (m) return r.cities.find(c => norm(c) === m[1]) || m[1]; } return ''; }
 const AR = { riyadh: 'الرياض', kharj: 'الخرج', diriyah: 'الدرعية', makkah: 'مكة', mecca: 'مكة', jeddah: 'جدة', jiddah: 'جدة', taif: 'الطائف', rabigh: 'رابغ', thuwal: 'ثول', dammam: 'الدمام', khobar: 'الخبر', dhahran: 'الظهران', jubail: 'الجبيل', ahsa: 'الأحساء', hofuf: 'الهفوف', qatif: 'القطيف', madinah: 'المدينة المنورة', medina: 'المدينة المنورة', yanbu: 'ينبع', alula: 'العلا', 'al-ula': 'العلا', qassim: 'القصيم', buraydah: 'بريدة', buraidah: 'بريدة', unaizah: 'عنيزة', abha: 'أبها', khamis: 'خميس مشيط', tabuk: 'تبوك', neom: 'نيوم', hail: 'حائل', jazan: 'جازان', jizan: 'جازان', najran: 'نجران', arar: 'عرعر', sakaka: 'سكاكا' };
 const cityAr = t => { const c = findCity(t); return AR[c] || c; };
@@ -65,6 +68,6 @@ function parseAd(text) {
   return { title, company, city: cityAr(raw), regions: findRegions(raw), email, url, phone, warn, fresh: isFresh(raw), field: fieldOf(title + ' ' + raw.slice(0, 200)) };
 }
 const rawCity = t => { const c = findCity(t); return /[a-z]/.test(c) ? c.replace(/\b[a-z]/g, x => x.toUpperCase()) : c; };
-const api = { rawCity, REGIONS, FIELDS, norm, findRegions, findCity: cityAr, isSaudi, isFresh, fieldOf, parseAd };
+const api = { everywhere, rawCity, REGIONS, FIELDS, norm, findRegions, findCity: cityAr, isSaudi, isFresh, fieldOf, parseAd };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SA = api;
 })(typeof window !== 'undefined' ? window : globalThis);
