@@ -1,0 +1,31 @@
+name: إضافة إعلان ملصوق
+on:
+  issues:
+    types: [opened, labeled]
+permissions:
+  contents: write
+  issues: write
+  actions: write
+concurrency:
+  group: add-ad
+jobs:
+  add:
+    # صاحب المستودع ينزل إعلانه مباشرة، وغيره يحتاج وسم «موافق» (ما يقدر يحطه إلا صاحب المستودع)
+    if: (github.event.action == 'opened' && github.event.issue.user.login == github.repository_owner) || (github.event.action == 'labeled' && github.event.label.name == 'موافق')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      N: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: add
+        run: node scripts/add-ad.js
+      - if: steps.add.outputs.ok == 'yes'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manual.json && git commit -q -m "إعلان جديد" && git pull -q --rebase && git push -q
+          gh workflow run daily.yml
+          gh issue close "$N" --comment "انضاف الإعلان، ويظهر في الموقع خلال دقايق."
+      - if: steps.add.outputs.ok == 'no'
+        run: gh issue comment "$N" --body "ما قدرنا نقرأ المسمى أو رابط التقديم. افتح إعلان جديد فيه المسمى ورابط أو إيميل."

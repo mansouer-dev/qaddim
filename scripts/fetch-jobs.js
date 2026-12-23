@@ -88,12 +88,13 @@ async function run(cfg, old, getter, feed, text = getText) {
       }
     } catch (e) { jobs.push(...old.jobs.filter(j => j.src === 'submitted')); console.log(`::warning::وظايف الزوار ما تحدّثت: ${e.message}`); }
   }
+  for (const j of cfg.manual || []) if ((Date.now() - new Date(j.date)) / 864e5 <= KEEP_SUBMITTED_DAYS) jobs.push(j); // إعلانات انلصقت يدويًا
   const uniq = new Map(); // يحذف المكرر: نفس المسمى والشركة والمدينة
   for (const j of jobs) { const k = SA.norm([j.title, j.company, j.city].join('|')); if (!uniq.has(k) || uniq.get(k).date < j.date) uniq.set(k, j); }
   return { updated: new Date().toISOString(), sources, jobs: [...uniq.values()].sort((a, b) => b.date.localeCompare(a.date)) };
 }
 module.exports = { run };
 if (require.main === module) (async () => {
-  const cfg = JSON.parse(fs.readFileSync(path.join(root, 'sources.json'))), old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : { jobs: [], sources: [] };
+  const cfg = JSON.parse(fs.readFileSync(path.join(root, 'sources.json'))), man = path.join(root, 'manual.json'); cfg.manual = fs.existsSync(man) ? JSON.parse(fs.readFileSync(man)) : []; const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : { jobs: [], sources: [] };
   const out = await run(cfg, old); fs.writeFileSync(file, `{"updated":${JSON.stringify(out.updated)},"sources":${JSON.stringify(out.sources)},"jobs":[\n${out.jobs.map(j => JSON.stringify(j)).join(',\n')}\n]}\n`); console.log(`${out.jobs.length} وظيفة`, Object.fromEntries([...SA.REGIONS.map(r => r.id), 'remote'].map(r => [r, out.jobs.filter(j => j.regions.includes(r)).length])), 'بدون منطقة', out.jobs.filter(j => !j.regions.length).length, out.sources);
 })();
