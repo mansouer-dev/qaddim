@@ -5,8 +5,7 @@
     { "name": "ساحة الوظائف", "url": "https://linkedksa.com/feed/", "page": "https://linkedksa.com" },
     { "name": "وظائف اليوم", "url": "https://wzaifs.com/feed", "page": "https://wzaifs.com" },
     { "name": "تطبيق وظائف السعودية", "url": "https://saudijobs.app/feed", "page": "https://saudijobs.app" },
-    { "name": "تبي وظيفة", "url": "https://wazaef.net/feed/", "page": "https://wazaef.net" },
-    { "name": "رواد.نت", "url": "https://www.rwad.net/feed/", "page": "https://www.rwad.net" }
+    { "name": "تبي وظيفة", "url": "https://wazaef.net/feed/", "page": "https://wazaef.net" }
   ],
   "submissions": "",
   "boards": [
