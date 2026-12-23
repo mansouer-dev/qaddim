@@ -44,22 +44,23 @@ const plain = c => blocks(c).map(b => b.type === 'heading' ? '\n' + b.text : (b.
 const { keywords, words, inCv } = KW;
 
 /* ---------- الفحص ---------- */
+/* الأساسيات قليلة: اسم، وسيلة تواصل، وشي تقدّم فيه. الباقي اقتراحات، والخانة الفاضية ما تنحسب خطأ. */
 function checks(c) {
-  const pts = [...c.exp, ...c.projects].flatMap(o => lines(o.points)), num = pts.filter(p => /[\d٠-٩]/.test(p)).length, weak = pts.filter(p => /^(مسؤول|كنت|قمت ب|responsible for|worked on|helped)/i.test(p)).length, txt = plain(c), ar = (txt.match(/[\u0600-\u06ff]/g) || []).length, la = (txt.match(/[a-z]/gi) || []).length, R = [];
-  const t = (ok, y, n) => R.push([ok, ok ? y : n]);
-  t(c.name.trim().split(/\s+/).length > 1, 'الاسم واضح', 'اكتب اسمك الأول والأخير');
-  t(/^\+\d{10,14}$/.test(phone(c.phone)), 'الجوال مكتوب بالصيغة الدولية وينضغط', 'اكتب جوالك كامل، مثل 05xxxxxxxx');
-  t(/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(c.email.trim()), 'الإيميل صحيح وينضغط', 'الإيميل ناقص أو فيه خطأ');
-  t(/linkedin\.com\/in\/./i.test(c.linkedin), 'رابط لنكدن موجود', 'أضف رابط لنكدن، يبدأ بـ linkedin.com/in/');
-  t(c.summary.length >= 80 && c.summary.length <= 600, 'طول النبذة مناسب', c.summary.length > 600 ? 'النبذة طويلة، اختصرها إلى أربعة أسطر' : 'اكتب نبذة من سطرين إلى أربعة');
-  t(pts.length >= 2, 'فيه نقاط توضح شغلك', 'أضف خبرة أو مشروع بنقطتين على الأقل');
-  if (pts.length) { t(num > 0, `فيه أرقام في ${num} من ${pts.length} نقاط`, 'أضف رقم حقيقي لو نقطة وحدة: عدد، نسبة، أو مدة'); if (weak) t(false, '', `${weak} نقاط تبدأ بـ«مسؤول عن» أو مثلها. ابدأ بفعل: صمّمت، خفّضت، نظّمت`); }
-  const ds = c.exp.flatMap(o => [o.from, o.to]).filter(x => /\d/.test(x || '')); if (ds.length) t(ds.every(x => /\d{1,2}\/\d{4}|\p{L}{3,}\s+\d{4}/u.test(x)), 'تواريخ الخبرات فيها شهر وسنة', 'اكتب تواريخ الخبرات بالشهر والسنة، مثل 06/2025. أنظمة قديمة مثل Taleo تحتاجها');
-  t(c.edu.some(o => o.degree), 'المؤهل موجود', 'أضف مؤهلك الدراسي');
-  t(list(c.skills).length >= 5, 'عدد المهارات كافي', 'اكتب خمس مهارات أو أكثر تتقنها فعلًا');
+  const pts = [...c.exp, ...c.projects].flatMap(o => lines(o.points)), num = pts.filter(p => /[\d٠-٩]/.test(p)).length, weak = pts.filter(p => /^(مسؤول|كنت|قمت ب|responsible for|worked on|helped)/i.test(p)).length, txt = plain(c), ar = (txt.match(/[\u0600-\u06ff]/g) || []).length, la = (txt.match(/[a-z]/gi) || []).length, must = [], tips = [];
+  const t = (ok, y, n) => must.push([ok, ok ? y : n]), tip = (ok, m) => ok || tips.push(m), has = k => c[k].some(o => Object.values(o).some(v => String(v || '').trim()));
+  const ph = c.phone.trim(), em = c.email.trim(), phOk = /^\+\d{10,14}$/.test(phone(ph)), emOk = /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(em);
+  t(!!c.name.trim(), 'الاسم موجود', 'اكتب اسمك');
+  if (!ph && !em) t(false, '', 'اكتب جوالك أو إيميلك عشان يقدرون يوصلون لك');
+  if (ph) t(phOk, 'الجوال صحيح وينضغط', 'الجوال ناقص أو فيه خطأ، اكتبه مثل 05xxxxxxxx');
+  if (em) t(emOk, 'الإيميل صحيح وينضغط', 'الإيميل ناقص أو فيه خطأ');
+  t(has('exp') || has('edu') || has('projects'), 'فيه خبرة أو تعليم أو مشروع', 'أضف وحدة على الأقل: خبرة، تعليم، أو مشروع');
   if (c.lang === 'en') t(ar < 6, 'السيرة كلها إنجليزي', 'فيه نص عربي داخل السيرة الإنجليزية'); else t(ar > la * .5, 'لغة السيرة متناسقة', 'أغلب النص إنجليزي، حوّل لغة السيرة إلى English');
-  t(txt.length < 3600, 'الطول مناسب', 'السيرة طويلة وممكن تتعدى صفحتين، اختصر الأقدم');
-  return R;
+  if (c.linkedin.trim()) t(/linkedin\.com\/in\/./i.test(c.linkedin), 'رابط لنكدن صحيح', 'رابط لنكدن مو كامل. صححه أو امسحه، هو اختياري');
+  tip(c.summary.length <= 600, 'النبذة طويلة، اختصرها إلى أربعة أسطر'); tip(c.summary.trim(), 'نبذة من سطرين تعرّف فيها عن نفسك');
+  tip(!pts.length || num, 'رقم حقيقي في نقطة من نقاطك: عدد، نسبة، أو مدة'); tip(!weak, `فيه نقاط (${weak}) تبدأ بـ«مسؤول عن» أو مثلها. الأقوى تبدأ بفعل: صمّمت، خفّضت، نظّمت`);
+  const ds = c.exp.flatMap(o => [o.from, o.to]).filter(x => /\d/.test(x || '')); tip(ds.every(x => /\d{1,2}\/\d{4}|\p{L}{3,}\s+\d{4}/u.test(x)), 'تواريخ الخبرات بالشهر والسنة، مثل 06/2025');
+  tip(list(c.skills).length >= 5, 'خمس مهارات أو أكثر تتقنها فعلًا، لأن الفرز كثير ما يعتمد عليها'); tip(txt.length < 3600, 'السيرة طويلة وممكن تتعدى صفحتين، اختصر الأقدم');
+  return { must, tips };
 }
 
 const tick = ok => `<svg viewBox="0 0 20 20" fill="none" stroke="${ok ? 'var(--ok)' : 'var(--bad)'}" stroke-width="2.6" aria-hidden="true"><path d="${ok ? 'M3 11l5 5L17 4' : 'M10 3v9M10 15.5v1.5'}"/></svg>`;
@@ -70,9 +71,11 @@ function paper() {
   const R = r => { const s = r.b ? `<b>${hl(r.t)}</b>` : hl(r.t); return r.link ? `<a href="${esc(r.link)}">${esc(r.t)}</a>` : s; };
   P.dir = c.lang === 'ar' ? 'rtl' : 'ltr'; P.lang = c.lang; P.classList.toggle('ex', !on); $('exnote').hidden = on;
   P.innerHTML = blocks(c).map(b => b.type === 'heading' ? `<h4>${esc(b.text)}</h4>` : b.type === 'row' ? `<div class="rw"><span>${b.runs.map(R).join('')}</span><span>${esc(b.side || '')}</span></div>` : `<div class="${b.type === 'bullet' ? 'bl' : ''}${b.nm ? 'nm' : ''}"${b.dir ? ` dir="${b.dir}"` : ''}${b.align ? ' style="text-align:center"' : b.dir && c.lang === 'ar' ? ' style="text-align:right"' : ''}>${b.runs.map(R).join('')}</div>`).join('');
-  const C = on ? checks(cv) : []; $('chk').hidden = !on;
-  $('chk-t').textContent = `فحص السيرة: ${C.filter(x => x[0]).length} من ${C.length} تمام`;
-  $('checks').innerHTML = [...C].sort((a, b) => a[0] - b[0]).map(([ok, m]) => `<li>${tick(ok)}<span>${esc(m)}</span></li>`).join('');
+  $('chk').hidden = !on; if (!on) { $('conv').hidden = true; return; }
+  const { must, tips } = checks(cv), bad = must.filter(x => !x[0]).length;
+  $('chk-t').textContent = bad ? `الأساسيات: باقي ${bad}` : 'الأساسيات مكتملة';
+  $('checks').innerHTML = [...must].sort((a, b) => a[0] - b[0]).map(([ok, m]) => `<li>${tick(ok)}<span>${esc(m)}</span></li>`).join('');
+  $('tips').innerHTML = tips.length ? `<p style="margin-top:14px"><b>اقتراحات تقويها، وكلها اختيارية</b></p><ul style="margin:6px 0 0;padding-inline-start:20px">${tips.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : '';
 }
 function match() {
   const ad = $('ad').value; if (ad.trim().length < 15) { $('kw').innerHTML = '<p class="s">بنظلل الكلمات اللي في سيرتك، ونوريك الناقصة.</p>'; return; }
@@ -105,14 +108,23 @@ for (const l of ['ar', 'en']) $('l-' + l).onclick = () => { cv.lang = l; form();
 $('b-clear').onclick = () => { const old = cv; setCv({ lang: cv.lang }); toast('انمسحت السيرة', 'تراجع', () => setCv(old)); };
 $('b-new').onclick = () => { if (!cv.exp.length && !cv.edu.length) { cv.edu.push({ degree: '', school: '', from: '', to: '', note: '' }); cv.exp.push({ role: '', org: '', from: '', to: '', points: '' }); form(); } $('f-name').focus(); $('form').scrollIntoView(); };
 $('b-paste').onclick = () => { $('pastebox').hidden = !$('pastebox').hidden; if (!$('pastebox').hidden) $('cv-paste').focus(); };
-function take(text) {
-  if (text.replace(/\s/g, '').length < 40) return toast('ما لقينا نص. إذا ملفك صورة، انسخ نصه والصقه أو اكتبه من الصفر.');
-  const old = cv, p = cvFiles.parseCv(text), ar = (text.match(/[\u0600-\u06ff]/g) || []).length; p.lang = ar > text.length * .3 ? 'ar' : 'en'; setCv(p); $('pastebox').hidden = true; $('form').scrollIntoView();
-  toast('وزعناها على الخانات. راجعها كلها قبل التحميل.', 'تراجع', () => setCv(old));
+const LOOK = [['cols', 'عمودين. بعض الأنظمة تقرأهم سطر بسطر وتخلط الكلام، فخليناهم عمود واحد'], ['tables', 'جداول. ممكن يضيع ترتيب اللي داخلها، فحولناها نص عادي'], ['boxes', 'مربعات نص. أنظمة كثيرة تتجاهلها، فطلعنا النص منها'], ['header', 'معلومات في ترويسة الصفحة أو تذييلها، وممكن ما تنقرأ. نقلناها داخل الصفحة'], ['images', 'صور أو أيقونات. ما تنقرأ، فما نقلناها'], ['shaped', 'حروف عربية محفوظة كأشكال، والبحث ما يلقاها. رجعناها حروف عادية'], ['broken', 'خط ما ينقرأ نصه صح. راجع كل خانة بعناية، أو الصق النص بنفسك']];
+let left = [];
+const drawLeft = () => { $('conv-left').innerHTML = left.length ? `<h3>سطور ما عرفنا وين نحطها (${left.length})</h3><p class="s">مو موجودة في سيرتك الجديدة. أضف اللي تحتاجه، والباقي تجاهله.</p><ul>${left.map((l, i) => `<li><bdi>${esc(l)}</bdi><button type="button" data-left="${i}">أضفه للدورات والأنشطة</button></li>`).join('')}</ul>` : ''; };
+function take(text, info = { type: 'paste', links: [] }) {
+  if (text.replace(/\s/g, '').length < 40) return toast(info.images ? 'ملفك صورة وما فيه نص، وهذا سبب إن الأنظمة ما تقرأه. اكتب بياناتك من الصفر أو الصق نصها.' : 'ما لقينا نص كافي. الصق نص سيرتك أو اكتبها من الصفر.');
+  const old = cv, p = cvFiles.parseCv(text, info.links), ar = (text.match(/[\u0600-\u06ff]/g) || []).length, la = (text.match(/[a-z]/gi) || []).length; p.lang = ar > la * .6 ? 'ar' : 'en'; setCv(p); $('pastebox').hidden = true;
+  const found = LOOK.filter(([k]) => info[k]), n = k => p[k].length, got = [[n('exp'), 'الخبرات'], [n('edu'), 'التعليم'], [n('projects'), 'المشاريع'], [list(p.skills).length, 'المهارات'], [list(p.langs).length, 'اللغات'], [lines(p.certs).length, 'الدورات والأنشطة']].filter(x => x[0]);
+  left = cvFiles.missing(text, plain(cv)); drawLeft();
+  $('conv-was').innerHTML = info.type === 'paste' || info.type === 'txt' ? '' : found.length ? `<h3>وش لقينا في ملفك القديم</h3><ul>${found.map(x => `<li>${x[1]}</li>`).join('')}</ul>` : '<p>تنسيق ملفك القديم ما فيه مشكلة واضحة، ورتبناه بنفس محتواه.</p>';
+  $('conv-got').textContent = (got.length ? 'نقلنا: ' + got.map(([k, l]) => `${l} (${k})`).join('، ') + '. ' : '') + 'ما غيرنا كلامك. راجع الخانات قبل ترسلها، خصوصًا التواريخ والمسميات.';
+  $('conv').hidden = false; $('conv').scrollIntoView(); $('conv-t').focus({ preventScroll: true }); toast('حوّلنا سيرتك', 'تراجع', () => { setCv(old); $('conv').hidden = true; });
 }
+$('conv-left').onclick = e => { const i = e.target.dataset?.left; if (i === undefined) return; cv.certs = (cv.certs.trim() ? cv.certs.trimEnd() + '\n' : '') + left.splice(+i, 1)[0]; form(); changed(); drawLeft(); toast('انضاف'); };
+$('b-edit').onclick = () => $('form').scrollIntoView();
 $('b-parse').onclick = () => take($('cv-paste').value);
 $('b-up').onclick = () => $('cv-file').click();
-$('cv-file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 15e6) return toast('الملف أكبر من 15 ميجا'); toast('نقرأ الملف…'); try { take(await cvFiles.read(f)); } catch (x) { toast(/[\u0600-\u06ff]/.test(x.message) ? x.message : 'ما قدرنا نقرأ الملف. جرب نسخ النص ولصقه.'); } };
+$('cv-file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 15e6) return toast('الملف أكبر من 15 ميجا'); toast('نقرأ الملف…'); try { const r = await cvFiles.scan(f); take(r.text, r.info); } catch (x) { console.error(x); toast(/[\u0600-\u06ff]/.test(x.message) ? x.message : 'ما قدرنا نقرأ الملف. جرب نسخ النص ولصقه.'); } };
 $('b-see').onclick = () => $('preview').scrollIntoView();
 $('b-prompt').onclick = async () => {
   if (!filled()) return toast('اكتب سيرتك أول');

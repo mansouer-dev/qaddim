@@ -38,10 +38,10 @@ nav{display:flex;margin-inline-start:auto;gap:4px}nav a{color:var(--ink);text-de
 
 <main id="v-cv">
 <section class="hero"><div class="w">
-  <h1>رتّب سيرتك عشان تنقرأ صح</h1>
-  <p>ارفع سيرتك القديمة أو اكتبها من الصفر، وخذها PDF مرتب تقدر أنظمة فرز السير (ATS) تقرأه. بياناتك تبقى في جهازك.</p>
-  <div class="row"><button class="main" id="b-up">ارفع سيرتي (PDF أو Word)</button><button id="b-paste">الصق نص سيرتي</button><button id="b-new">أبدأ من الصفر</button><input type="file" id="cv-file" accept=".pdf,.docx,.txt" hidden></div>
-  <div id="pastebox" hidden><label>الصق نص سيرتك هنا<textarea id="cv-paste" rows="6"></textarea></label><div class="row" style="margin-top:10px"><button class="main" id="b-parse">رتّبها لي</button></div></div>
+  <h1>حوّل سيرتك لصيغة تقرأها أنظمة ATS</h1>
+  <p>عندك سيرة؟ ارفعها ونرتبها لك بنفس كلامك، وتحمّلها PDF أو Word. وإذا ما عندك، اكتبها هنا من الصفر. بياناتك تبقى في جهازك.</p>
+  <div class="row"><button class="main" id="b-up">عندي سيرة، حوّلها إلى ATS</button><button id="b-paste">ألصق نص سيرتي</button><button id="b-new">ما عندي، أبدأ من الصفر</button><input type="file" id="cv-file" accept=".pdf,.docx,.txt" hidden></div>
+  <div id="pastebox" hidden><label>الصق نص سيرتك هنا<textarea id="cv-paste" rows="6"></textarea></label><div class="row" style="margin-top:10px"><button class="main" id="b-parse">حوّلها إلى ATS</button></div></div>
 </div></section>
 <style>
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:clamp(20px,4vw,52px);padding-block:28px 60px;align-items:start}
@@ -55,22 +55,25 @@ fieldset{border:0;border-top:2px solid var(--ink);margin:0 0 30px;padding:16px 0
 .ex{opacity:.62}.lang{display:inline-flex;border:2px solid var(--ink);border-radius:4px}.lang button{border:0;border-radius:0;min-height:44px}.lang [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}.checks li{display:grid;grid-template-columns:22px 1fr;gap:8px}.checks svg{width:20px;margin-top:4px}
 .kw{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:6px 0 0}.kw li{padding:3px 10px;border-radius:3px;border:1.5px solid var(--line)}.kw .in{background:var(--hi);color:var(--on);border-color:var(--hi)}
+#conv{margin-top:28px;padding:20px;border:2px solid var(--ink);border-radius:4px;display:grid;gap:14px}#conv[hidden]{display:none}#conv h2{outline:none}#conv ul{margin:6px 0 0;padding-inline-start:20px}#conv-left ul{list-style:none;padding:0}#conv-left li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}#conv-left bdi{flex:1 1 220px;overflow-wrap:anywhere}#conv-left button{font-size:14px;min-height:44px;padding:6px 12px;border-width:1.5px}#conv div:empty{display:none}
 .bar{display:none}
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr);padding-bottom:110px}.side{position:static}.desk{max-height:none}.paper{font-size:12px}.bar{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;position:fixed;inset:auto 0 0;background:var(--bg);border-top:2px solid var(--ink);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));z-index:4}}
 </style>
+<div class="w"><section id="conv" hidden aria-labelledby="conv-t"><h2 id="conv-t" tabindex="-1">سيرتك الجديدة جاهزة للمراجعة</h2><p id="conv-got"></p><div class="row"><button class="main" data-dl="pdf">حمّل PDF</button><button data-dl="docx">حمّل Word</button><button id="b-edit">راجع الخانات</button></div><div id="conv-was"></div><div id="conv-left"></div></section></div>
 <div class="w cols">
   <form id="form" autocomplete="on" onsubmit="return false">
     <div class="row" style="margin-bottom:22px"><span>لغة السيرة</span><span class="lang"><button type="button" id="l-ar">عربي</button><button type="button" id="l-en">English</button></span><button type="button" class="plain" id="b-clear">امسح الكل</button></div>
     <fieldset><legend>بياناتك</legend>
+      <p class="s">يكفي اسمك وجوالك أو إيميلك. أي خانة ثانية تتركها فاضية ما تطلع في الملف.</p>
       <div class="g2"><label>الاسم الكامل<input id="f-name" data-k="name" autocomplete="name"></label><label>المسمى المهني<input id="f-title" data-k="title" placeholder="مثال: مهندس ميكانيكي"></label></div>
       <div class="g2"><label>الجوال<input id="f-phone" data-k="phone" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="05xxxxxxxx"></label><label>الإيميل<input id="f-email" data-k="email" type="email" dir="ltr" autocomplete="email"></label></div>
-      <div class="g2"><label>المدينة<input id="f-city" data-k="city"></label><label>رابط لنكدن<input id="f-linkedin" data-k="linkedin" dir="ltr" placeholder="linkedin.com/in/..."></label></div>
+      <div class="g2"><label>المدينة<input id="f-city" data-k="city"></label><label>رابط لنكدن (اختياري)<input id="f-linkedin" data-k="linkedin" dir="ltr" placeholder="linkedin.com/in/..."></label></div>
       <label>رابط أعمالك (اختياري)<input id="f-link" data-k="link" dir="ltr" placeholder="github.com/... أو موقعك"></label>
     </fieldset>
-    <fieldset><legend>النبذة</legend><label>من سطرين إلى أربعة: من أنت، وش تتقن، ووش تبحث عنه<textarea id="f-summary" data-k="summary" rows="4"></textarea></label></fieldset>
+    <fieldset><legend>النبذة (اختياري)</legend><label>من سطرين إلى أربعة: من أنت، وش تتقن، ووش تبحث عنه<textarea id="f-summary" data-k="summary" rows="4"></textarea></label></fieldset>
     <fieldset><legend>الخبرات والتدريب</legend><div class="chips" id="verbs" aria-label="بدايات قوية"></div><div id="L-exp" style="display:grid;gap:12px"></div><button type="button" data-add="exp">أضف خبرة أو تدريب</button></fieldset>
     <fieldset><legend>التعليم</legend><div id="L-edu" style="display:grid;gap:12px"></div><button type="button" data-add="edu">أضف مؤهل</button></fieldset>
-    <fieldset><legend>المشاريع</legend><p class="s">مهمة جدًا للطالب وحديث التخرج، لأنها تعوض قلة الخبرة.</p><div id="L-projects" style="display:grid;gap:12px"></div><button type="button" data-add="projects">أضف مشروع</button></fieldset>
+    <fieldset><legend>المشاريع (اختياري)</legend><p class="s">تفيد الطالب وحديث التخرج، لأنها تعوض قلة الخبرة.</p><div id="L-projects" style="display:grid;gap:12px"></div><button type="button" data-add="projects">أضف مشروع</button></fieldset>
     <fieldset><legend>المهارات والباقي</legend>
       <label>المهارات، بينها فاصلة<textarea id="f-skills" data-k="skills" rows="2" placeholder="SolidWorks، Excel، خدمة العملاء"></textarea></label>
       <label>اللغات، بينها فاصلة<input id="f-langs" data-k="langs" placeholder="العربية (اللغة الأم)، الإنجليزية (متوسط)"></label>
@@ -85,7 +88,7 @@ fieldset{border:0;border-top:2px solid var(--ink);margin:0 0 30px;padding:16px 0
   <aside class="side" id="preview">
     <div class="row"><button class="main" data-dl="pdf">حمّل PDF</button><button data-dl="docx">حمّل Word</button><span class="s" id="exnote">هذا مثال، ويختفي أول ما تكتب.</span></div>
     <div class="desk" tabindex="0" aria-label="معاينة السيرة"><div class="paper" id="paper"></div></div>
-    <details id="chk" open><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center"><h3 id="chk-t">فحص السيرة</h3></summary><ul class="checks" id="checks"></ul><p class="s" style="margin-top:10px">هذا فحص لوضوح السيرة، مو درجة ATS رسمية. كل شركة لها نظامها ومعاييرها.</p></details>
+    <details id="chk" open><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center"><h3 id="chk-t">فحص السيرة</h3></summary><ul class="checks" id="checks"></ul><div id="tips"></div><p class="s" style="margin-top:10px">هذا فحص لوضوح السيرة، مو درجة ATS رسمية. كل شركة لها نظامها ومعاييرها.</p></details>
     <section><h3>وش تقرأ الأنظمة من ملفك؟</h3><p class="s" style="margin:4px 0 10px">نطلع الـPDF ونقرأه آليًا قدامك، ونشيك إن كل خانة وصلت.</p><button id="b-read">اختبر ملفي</button><div id="readout" role="status" style="margin-top:12px"></div><details style="margin-top:8px"><summary style="min-height:44px;cursor:pointer;padding-top:10px">الأنظمة اللي راعيناها</summary><p class="s">Workday وTaleo وSuccessFactors وGreenhouse وLever وiCIMS وWorkable. القواعد اللي طبقناها: عمود واحد، بدون جداول ولا صور ولا أيقونات، عناوين أقسام معروفة، بيانات التواصل داخل الصفحة مو في الترويسة، كل تاريخ في سطره، ونص حقيقي ينسخ. ما جربنا الملف داخل هذه الأنظمة نفسها.</p></details></section>
   </aside>
 </div>

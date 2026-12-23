@@ -2,43 +2,72 @@
 (() => {
 const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('ما قدرنا نحمّل ' + src)); document.head.append(s); });
 
+/* كل قارئ يرجع النص مع info: وش في التنسيق ممكن يلخبط أنظمة الفرز */
+const count = (s, re) => (s.match(re) || []).length;
+/* يدور على فراغ عمودي يفصل عمودين فيهم نص فعلي، مو مجرد تواريخ على الطرف */
+function gutter(items, width) {
+  const chars = L => L.reduce((n, i) => n + i.s.trim().length, 0), rows = L => new Set(L.map(i => Math.round(i.y / 4))).size, total = chars(items); let best = null;
+  for (let x = width * .25; x <= width * .75; x += 4) {
+    const L = items.filter(i => i.x + i.w <= x), R = items.filter(i => i.x >= x), cross = items.filter(i => i.x < x && i.x + i.w > x);
+    const a = Math.min(chars(L), chars(R)) / total;
+    if (a < .15 || Math.min(rows(L), rows(R)) < 6 || rows(cross) > Math.max(4, rows(items) * .12)) continue;
+    const score = a - chars(cross) / total; if (!best || score > best.score) best = { x, score };
+  }
+  return best && best.x;
+}
 async function readPdf(buf) {
   if (!window.pdfjsLib) { await load('vendor/pdf.min.js'); await load('vendor/pdf.worker.min.js'); }
-  const doc = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise; let out = '';
+  const doc = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise, info = { type: 'pdf', pages: doc.numPages, cols: false, images: 0, shaped: false, links: [] }; let out = '', raw = '';
   for (let i = 1; i <= doc.numPages; i++) {
-    const tc = await (await doc.getPage(i)).getTextContent(), rows = [];
-    for (const it of tc.items) {
-      if (!it.str) continue; const y = it.transform[5], x = it.transform[4];
-      let r = rows.find(r => Math.abs(r.y - y) < 3); if (!r) rows.push(r = { y, items: [] }); r.items.push({ x, w: it.width, s: it.str });
-    }
-    rows.sort((a, b) => b.y - a.y);
-    for (const r of rows) {
-      const ar = (r.items.map(i => i.s).join('').match(/[\u0600-\u06ff]/g) || []).length, la = (r.items.map(i => i.s).join('').match(/[a-z]/gi) || []).length;
-      r.items.sort((a, b) => ar > la ? b.x - a.x : a.x - b.x);
-      let line = '', prev = null;
-      for (const it of r.items) { if (prev) { const gap = ar > la ? prev.x - (it.x + it.w) : it.x - (prev.x + prev.w); if (gap > 14) line += '\t'; else if (gap > 1 && !/\s$/.test(line)) line += ' '; } line += it.s; prev = it; }
-      out += line.normalize('NFKC').replace(/ +/g, ' ').trim() + '\n';
-    }
+    const page = await doc.getPage(i), tc = await page.getTextContent(), [x0, , x1] = page.view;
+    const items = tc.items.filter(t => t.str).map(t => ({ x: t.transform[4], y: t.transform[5], w: t.width, s: t.str, h: Math.hypot(t.transform[2], t.transform[3]) }));
+    raw += items.map(t => t.s).join('');
+    try { const ops = await page.getOperatorList(), O = pdfjsLib.OPS; info.images += ops.fnArray.filter(f => f === O.paintImageXObject || f === O.paintJpegXObject || f === O.paintInlineImageXObject).length; info.links.push(...(await page.getAnnotations()).map(a => a.url).filter(Boolean)); } catch {}
+    const text = L => {
+      const rows = []; let out = '';
+      for (const it of L) { let r = rows.find(r => Math.abs(r.y - it.y) < 3); if (!r) rows.push(r = { y: it.y, items: [] }); r.items.push(it); }
+      rows.sort((a, b) => b.y - a.y);
+      for (const r of rows) {
+        const s = r.items.map(i => i.s).join(''), ar = count(s, /[\u0600-\u06ff\ufb50-\ufdff\ufe70-\ufeff]/g), la = count(s, /[a-z]/gi);
+        r.items.sort((a, b) => ar > la ? b.x - a.x : a.x - b.x);
+        let line = '', prev = null;
+        for (const it of r.items) { if (prev) { const gap = ar > la ? prev.x - (it.x + it.w) : it.x - (prev.x + prev.w); if (gap > 14) line += '\t'; else if (gap > 1 && !/\s$/.test(line)) line += ' '; } line += it.s; prev = it; }
+        out += line.normalize('NFKC').replace(/ +(?=[\u064b-\u0652])/g, '').replace(/ +/g, ' ').trim() + '\n';
+      }
+      return out;
+    };
+    const real = items.filter(t => t.s.trim()), g = real.length > 12 && gutter(real, x1 - x0);
+    if (!g) { out += text(items); continue; }
+    info.cols = true;
+    const cross = real.filter(t => t.x < g && t.x + t.w > g), low = cross.length ? Math.min(...cross.map(t => t.y)) : Infinity, mid = real.reduce((s, t) => s + t.y, 0) / real.length, head = low > mid ? real.filter(t => t.y >= low - 2) : cross, rest = real.filter(t => !head.includes(t)), big = L => Math.max(...L.map(t => t.h), 0);
+    const A = rest.filter(t => t.x + t.w / 2 < g), B = rest.filter(t => t.x + t.w / 2 >= g), arabic = count(real.map(t => t.s).join(''), /[\u0600-\u06ff\ufb50-\ufeff]/g) > real.length;
+    /* العمود اللي فيه أكبر خط (الاسم غالبًا) ينقرأ أول */
+    const first = Math.abs(big(A) - big(B)) > 1 ? big(A) > big(B) : !arabic;
+    out += text(head) + (first ? text(A) + text(B) : text(B) + text(A));
   }
-  return out;
+  info.shaped = count(raw, /[\ufb50-\ufdff\ufe70-\ufefc]/g) > 10; info.broken = count(raw, /[\ufffd\ue000-\uf8ff]/g) > raw.length * .08;
+  return { text: out, info };
 }
 
 async function readDocx(buf) {
   const v = new DataView(buf), u = new Uint8Array(buf); let e = buf.byteLength - 22;
   while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
   if (e < 0) throw new Error('الملف مو Word صالح');
-  let p = v.getUint32(e + 16, true);
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', info = { type: 'docx', cols: false, tables: 0, boxes: 0, images: 0, header: false, links: [] }; let p = v.getUint32(e + 16, true), body = null, head = '';
+  const paras = d => [...d.getElementsByTagNameNS(W, 'p')].filter(p => !p.closest('Fallback')).map(p => (p.getElementsByTagNameNS(W, 'numPr').length ? '• ' : '') + [...p.getElementsByTagName('*')].filter(n => n.parentNode.closest('p') === p).map(n => n.localName === 't' ? n.textContent : n.localName === 'tab' && n.parentNode.localName === 'r' ? '\t' : n.localName === 'br' ? '\n' : '').join('')).join('\n');
   for (let n = v.getUint16(e + 10, true); n--;) {
     const nl = v.getUint16(p + 28, true), name = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl));
-    if (name === 'word/document.xml') {
+    if (/^word\/(document|header\d*|footer\d*)\.xml$|^word\/_rels\/document\.xml\.rels$/.test(name)) {
       const off = v.getUint32(p + 42, true), st = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true), data = u.subarray(st, st + v.getUint32(p + 20, true));
-      const xml = v.getUint16(p + 10, true) ? await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : new TextDecoder().decode(data);
-      const d = new DOMParser().parseFromString(xml, 'text/xml'), W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
-      return [...d.getElementsByTagNameNS(W, 'p')].map(p => (p.getElementsByTagNameNS(W, 'numPr').length ? '• ' : '') + [...p.getElementsByTagName('*')].map(n => n.localName === 't' ? n.textContent : n.localName === 'tab' && n.parentNode.localName === 'r' ? '\t' : n.localName === 'br' ? '\n' : '').join('')).join('\n');
+      const xml = v.getUint16(p + 10, true) ? await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : new TextDecoder().decode(data), d = new DOMParser().parseFromString(xml, 'text/xml'), N = t => d.getElementsByTagNameNS(W, t);
+      if (name.endsWith('.rels')) info.links.push(...[...d.getElementsByTagName('Relationship')].map(r => r.getAttribute('Target')).filter(t => /^https?:/.test(t)));
+      else if (name === 'word/document.xml') { body = paras(d); info.tables = N('tbl').length; info.boxes = [...N('txbxContent')].filter(b => !b.closest('Fallback')).length; info.images = d.getElementsByTagName('pic:pic').length; info.cols = [...N('cols')].some(c => +c.getAttributeNS(W, 'num') > 1); }
+      else { const t = paras(d).trim(); if (/@|\d{7}/.test(t.replace(/[\s-]/g, '')) || (name.includes('header') && /\p{L}{3}/u.test(t))) { info.header = true; head += t + '\n'; } }
     }
     p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
   }
-  throw new Error('ما لقينا نص داخل ملف Word');
+  if (body === null) throw new Error('ما لقينا نص داخل ملف Word');
+  return { text: head + body, info };
 }
 
 /* ---------- كتابة Word ---------- */
@@ -81,22 +110,25 @@ function makeDocx(blocks, opt) {
 
 /* ---------- يوزع نص السيرة القديمة على الأقسام ---------- */
 const HEADS = [
+  ['contact', /^(التواصل|تواصل معي|(بيانات|معلومات) (التواصل|الاتصال|شخصية)|(البيانات|المعلومات) الشخصية|contact( me| info| information| details)?|personal (info|information|details))$/i],
+  ['other', /^(الهوايات|الاهتمامات|المراجع|المعرفون|hobbies|interests|references)$/i],
   ['summary', /^(نبذة|الملخص|نبذة (شخصية|تعريفية|مهنية|عني)|الملخص المهني|الهدف الوظيفي|الهدف|summary|professional summary|profile|about( me)?|objective|career objective)$/i],
   ['exp', /^(الخبرات?|الخبرات? (العملية|المهنية|الوظيفية)|التدريب|الخبرات والتدريب|(work |professional )?experience|employment( history)?|work history|internships?|training)$/i],
   ['edu', /^(التعليم|المؤهلات?( العلمية| الدراسية)?|المؤهل (العلمي|الدراسي)|education|academic background|qualifications)$/i],
   ['projects', /^(المشاريع|مشاريع|المشاريع والأعمال|projects|academic projects|selected projects)$/i],
   ['skills', /^(المهارات|المهارات (التقنية|الشخصية|الفنية)|skills|technical skills|core skills|key skills|software|soft skills)$/i],
   ['langs', /^(اللغات|languages?)$/i],
-  ['certs', /^(الدورات( والشهادات)?|الشهادات( والدورات)?|الشهادات المهنية|الأنشطة|العضويات|certifications?|certificates|courses|courses (&|and) certifications|activities|volunteering|leadership( & activities)?|memberships?)$/i],
+  ['certs', /^(الدورات( والشهادات)?|الشهادات( والدورات)?|الشهادات المهنية|الأنشطة|العضويات|certifications?|certificates|courses|courses (&|and) certifications|activities|volunteering|leadership( & activities)?|memberships?|الجوائز|الإنجازات|العمل التطوعي|awards|honors( (&|and) awards)?|achievements|volunteer( experience| work)?)$/i],
 ];
 const MON = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?|يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر|محرم|صفر|رجب|شعبان|رمضان|شوال', DT = `(?:(?:${MON})\\s+)?(?:\\d{1,2}\\/)?(?:19|20|14)\\d{2}`, DATE = new RegExp(`(${DT})\\s*(?:[-–—]|to|إلى|الى)*\\s*(${DT}|present|current|now|حتى الآن|حتى الان|الآن|الان|حاليا|حالياً)`, 'i');
-function parseCv(text) {
+function parseCv(text, links = []) {
   const cv = { name: '', title: '', city: '', phone: '', email: '', linkedin: '', link: '', summary: '', exp: [], edu: [], projects: [], skills: '', langs: '', certs: '' };
   const t = text.replace(/\r/g, '').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '');
   cv.email = (t.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/) || [''])[0];
   cv.phone = (t.match(/(?:\+|00)?\d[\d\s\-()]{7,15}\d/g) || []).map(s => s.trim()).find(s => { const d = s.replace(/\D/g, ''); return d.length >= 9 && d.length <= 14 && !/^(19|20)\d{2}\s*[-–]/.test(s); }) || '';
   cv.linkedin = (t.match(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[^\s|،,]+/i) || [''])[0];
   cv.link = (t.match(/(?:https?:\/\/)?(?:www\.)?(?:github\.com|behance\.net|gitlab\.com)\/[^\s|،,]+/i) || [''])[0];
+  cv.linkedin ||= links.find(l => /linkedin\.com\/in\/./i.test(l)) || ''; cv.link ||= links.find(l => /(github\.com|behance\.net|gitlab\.com)\/./i.test(l)) || '';
   const buckets = { head: [] }; let cur = 'head';
   for (let l of t.split('\n')) {
     l = l.trim(); if (!l) continue;
@@ -108,7 +140,7 @@ function parseCv(text) {
   cv.name = (head[0] || '').replace(/^(الاسم|name)\s*[:：]\s*/i, '').slice(0, 60);
   cv.title = (head[1] || '').length < 70 ? head[1] || '' : '';
   const tc = cv.title.split(/\s+[–—|-]\s+/); if (tc.length > 1 && window.SA && SA.findRegions(tc.at(-1)).length) cv.title = tc.slice(0, -1).join(' – ');
-  cv.city = window.SA ? SA.rawCity(buckets.head.join(' ')) : '';
+  cv.city = window.SA ? SA.rawCity([...buckets.head, ...(buckets.contact || [])].join(' ')) : '';
   cv.summary = [...head.slice(cv.title ? 2 : 1).filter(l => l.length > 60), ...(buckets.summary || [])].join(' ');
   const isB = l => /^[•\-–*▪●◦·o]\s+/.test(l), un = l => l.replace(/^[•\-–*▪●◦·o]\s+/, '').trim();
   const items = (ls = []) => {
@@ -132,5 +164,19 @@ function parseCv(text) {
   cv.skills = list('skills').split(/[\n,،•|]+/).map(s => s.trim()).filter(Boolean).join('، '); cv.langs = list('langs').split(/[\n,،•|]+/).map(s => s.trim()).filter(Boolean).join('، '); cv.certs = list('certs');
   return cv;
 }
-window.cvFiles = { makeDocx, parseCv, async read(file) { const buf = await file.arrayBuffer(), n = file.name.toLowerCase(); if (n.endsWith('.pdf')) return readPdf(buf); if (n.endsWith('.docx')) return readDocx(buf); if (n.endsWith('.doc')) throw new Error('صيغة doc القديمة ما تنقرأ. احفظ الملف بصيغة docx أو PDF.'); return new TextDecoder().decode(buf); } };
+async function scan(file) {
+  const buf = await file.arrayBuffer(), n = file.name.toLowerCase();
+  if (n.endsWith('.pdf')) return readPdf(buf); if (n.endsWith('.docx')) return readDocx(buf);
+  if (n.endsWith('.doc')) throw new Error('صيغة doc القديمة ما تنقرأ. احفظ الملف بصيغة docx أو PDF.');
+  return { text: new TextDecoder().decode(buf), info: { type: 'txt', links: [] } };
+}
+/* سطور من الملف الأصلي ما وصلت للسيرة الجديدة، عشان ما يضيع شي بدون علم صاحبها */
+function missing(text, out) {
+  const W = s => (s.normalize('NFKC').toLowerCase().replace(/[\u064b-\u0652\u0640]/g, '').match(/[\p{L}\p{N}+#]{2,}/gu) || []), have = new Set(W(out)), seen = new Set();
+  return text.split('\n').map(l => l.replace(/^[•\-–*▪●◦·\s]+/, '').replace(/\s+/g, ' ').trim()).filter(l => {
+    const h = l.replace(/[:：\-–_•*#|]+$/g, '').trim(), w = W(l); if (!w.length || l.length < 3 || seen.has(l) || HEADS.some(x => x[1].test(h)) || /@|linkedin|github|\+?\d[\d\s-]{8,}/i.test(l)) return false;
+    seen.add(l); return w.filter(x => have.has(x)).length < w.length * .6;
+  });
+}
+window.cvFiles = { makeDocx, parseCv, scan, missing, read: async f => (await scan(f)).text };
 })();
