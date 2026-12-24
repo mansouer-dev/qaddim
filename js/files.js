@@ -144,13 +144,15 @@ function parseCv(text, links = []) {
   cv.summary = [...head.slice(cv.title ? 2 : 1).filter(l => l.length > 60), ...(buckets.summary || [])].join(' ');
   const isB = l => /^[•\-–*▪●◦·o]\s+/.test(l), un = l => l.replace(/^[•\-–*▪●◦·o]\s+/, '').trim();
   const items = (ls = []) => {
-    const out = []; let it = null;
-    for (let l of ls) {
+    const out = [], full = Math.max(0, ...ls.map(l => l.length)) * .75; let it = null;
+    for (let [i, l] of ls.entries()) {
+      /* سطر قصير بعد سطر واصل للطرف = تكملة نقطة انكسرت، مو وظيفة جديدة */
+      const wrapped = i && ls[i - 1].length >= full && !/\s[–—|-]\s|\t/.test(l) && !DATE.test(ls[i + 1] || '');
       l = l.replace(new RegExp(`(حتى الآن|الآن|present|now)\\s*[-–—]\\s*(${DT})`, 'i'), '$2 – $1');
       const d = l.match(DATE);
-      if (d || !it || (!isB(l) && it.pts.length && l.length < 80 && !/[.،,]$/.test(it.pts.at(-1) === undefined ? '' : l))) {
-        if (d && it && !it.d && !it.pts.length) { it.d = d; const r = l.replace(DATE, '').replace(/[()|\t]+/g, ' ').trim(); if (r) it.h.push(r); continue; }
-        const r = l.replace(DATE, '').replace(/[()|]+\s*$/g, '').trim(); out.push(it = { h: r ? [un(r)] : [], d, pts: [] }); continue;
+      if (d || !it || (!isB(l) && !wrapped && it.pts.length && l.length < 80 && !/[.،,]$/.test(it.pts.at(-1) === undefined ? '' : l))) {
+        if (d && it && !it.d && !it.pts.length) { it.d = d; const r = l.replace(DATE, '').replace(/[()|\t]+/g, ' ').replace(/^[\s–—-]+|[\s–—-]+$/g, ''); if (r) it.h.push(r); continue; }
+        const r = l.replace(DATE, '').replace(/[()|]+\s*$/g, '').replace(/\s+[–—-]+\s*$/, '').trim(); out.push(it = { h: r ? [un(r)] : [], d, pts: [] }); continue;
       }
       if (isB(l)) it.pts.push(un(l)); else if (it.pts.length) it.pts[it.pts.length - 1] += ' ' + l; else if (it.h.length < 2 && l.length < 80) it.h.push(l); else it.pts.push(l);
     }

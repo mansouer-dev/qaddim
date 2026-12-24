@@ -23,16 +23,17 @@ function blocks(c) {
   const sub = [c.title, c.city].map(s => s.trim()).filter(Boolean).join(' – '); if (sub) B.push({ type: 'p', align: 'center', size: 11, runs: [{ t: sub }] });
   if (c.phone) { const p = phone(c.phone); add(p, 'tel:' + p); } if (c.email) add(c.email.trim(), 'mailto:' + c.email.trim());
   if (c.linkedin.trim()) add(bare(c.linkedin), href(c.linkedin)); if (c.link.trim()) add(bare(c.link), href(c.link));
-  if (contact.length) B.push({ type: 'p', align: 'center', dir: 'ltr', size: 10, runs: contact });
+  if (c.lang === 'ar') contact.filter(x => x.link).forEach(x => B.push({ type: 'p', align: 'center', dir: 'ltr', size: 10, runs: [x] })); else if (contact.length) B.push({ type: 'p', align: 'center', dir: 'ltr', size: 10, runs: contact });
   const head = k => B.push({ type: 'heading', text: H[k], gap: 8 }), range = o => { const a = o.from?.trim(), z = o.to?.trim() || (a ? H.now : ''); return [a, z].filter(Boolean).join(' – '); };
-  const date = t => t && B.push({ type: 'p', size: 10, runs: [{ t }] });
+  /* تاريخ كله أرقام ينكتب من اليسار لليمين، وإلا طلع معكوس في أغلب القارئات */
+  const date = t => t && B.push({ type: 'p', size: 10, runs: [{ t }], ...(c.lang === 'ar' && !/[\u0600-\u06ff]/.test(t) ? { dir: 'ltr' } : {}) });
   const has = k => c[k].filter(o => Object.values(o).some(v => String(v || '').trim()));
   const sec = {
     summary() { if (c.summary.trim()) { head('summary'); B.push({ type: 'p', runs: [{ t: c.summary.trim() }] }); } },
     exp() { const L = has('exp'); if (!L.length) return; head('exp'); L.forEach((o, i) => { B.push({ type: 'row', gap: i ? 5 : 0, runs: [{ t: o.role || '', b: 1 }, ...(o.org ? [{ t: (o.role ? ' – ' : '') + o.org }] : [])] }); date(range(o)); lines(o.points).forEach(t => B.push({ type: 'bullet', runs: [{ t }] })); }); },
     edu() { const L = has('edu'); if (!L.length) return; head('edu'); L.forEach((o, i) => { const s = [o.from, o.to].map(x => (x || '').trim()).filter(Boolean).join(' – '); B.push({ type: 'row', gap: i ? 5 : 0, runs: [{ t: o.degree || '', b: 1 }, ...(o.school ? [{ t: (o.degree ? ' – ' : '') + o.school }] : [])] }); date(s); if (o.note?.trim()) B.push({ type: 'p', runs: [{ t: o.note.trim() }] }); }); },
     projects() { const L = has('projects'); if (!L.length) return; head('projects'); L.forEach((o, i) => { B.push({ type: 'row', gap: i ? 5 : 0, runs: [{ t: o.name || '', b: 1 }] }); if (o.link?.trim()) B.push({ type: 'p', dir: 'ltr', runs: [{ t: bare(o.link), link: href(o.link) }] }); lines(o.points).forEach(t => B.push({ type: 'bullet', runs: [{ t }] })); }); },
-    skills() { const L = list(c.skills); if (L.length) { head('skills'); B.push({ type: 'p', runs: [{ t: L.join(sep) }] }); } },
+    skills() { const L = list(c.skills); if (L.length) { head('skills'); if (c.lang === 'ar') { const la = L.filter(x => !/[\u0600-\u06ff]/.test(x)), ar = L.filter(x => !la.includes(x)); if (la.length) B.push({ type: 'p', dir: 'ltr', runs: [{ t: la.join(', ') }] }); if (ar.length) B.push({ type: 'p', runs: [{ t: ar.join(sep) }] }); } else B.push({ type: 'p', runs: [{ t: L.join(sep) }] }); } },
     langs() { const L = list(c.langs); if (L.length) { head('langs'); B.push({ type: 'p', runs: [{ t: L.join(sep) }] }); } },
     certs() { const L = lines(c.certs); if (L.length) { head('certs'); L.forEach(t => B.push({ type: 'bullet', runs: [{ t }] })); } },
   };
@@ -70,6 +71,7 @@ function paper() {
   const re = ks.length ? new RegExp('(' + ks.map(k => esc(k).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi') : null, hl = t => re ? esc(t).replace(re, '<mark>$1</mark>') : esc(t);
   const R = r => { const s = r.b ? `<b>${hl(r.t)}</b>` : hl(r.t); return r.link ? `<a href="${esc(r.link)}">${esc(r.t)}</a>` : s; };
   P.dir = c.lang === 'ar' ? 'rtl' : 'ltr'; P.lang = c.lang; P.classList.toggle('ex', !on); $('exnote').hidden = on;
+  $('ar-note').hidden = !on || c.lang !== 'ar';
   P.innerHTML = blocks(c).map(b => b.type === 'heading' ? `<h4>${esc(b.text)}</h4>` : b.type === 'row' ? `<div class="rw"><span>${b.runs.map(R).join('')}</span><span>${esc(b.side || '')}</span></div>` : `<div class="${b.type === 'bullet' ? 'bl' : ''}${b.nm ? 'nm' : ''}"${b.dir ? ` dir="${b.dir}"` : ''}${b.align ? ' style="text-align:center"' : b.dir && c.lang === 'ar' ? ' style="text-align:right"' : ''}>${b.runs.map(R).join('')}</div>`).join('');
   $('chk').hidden = !on; if (!on) { $('conv').hidden = true; return; }
   const { must, tips } = checks(cv), bad = must.filter(x => !x[0]).length;

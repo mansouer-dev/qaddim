@@ -77,7 +77,9 @@ async function build(blocks, opt) {
     const segs = segments(line, dir).map(s => ({ ...s, ...F[s.r.b ? 'b' : 'r'].shape(s.t, s.odd) }));
     const total = segs.reduce((t, s) => t + s.w * size, 0);
     let x = align === 'center' ? x0 + (max - total) / 2 : align === 'right' ? x0 + max - total : x0;
+    for (const s of segs) { s.x = x; x += s.w * size; }
     for (const s of segs) {
+      const x = s.x;
       const c = s.r.c || [0.08, 0.08, 0.08], n = v => PDFNumber.of(v), k = keys[s.r.b ? 'b' : 'r'];
       const op = (o, ...a) => PDFOperator.of(o, a);
       page.pushOperators(op('BT'), op('rg', ...c.map(n)), op('Tf', k, n(size)), op('Td', n(x), n(y)), op('Tj', PDFHexString.of(s.hex)), op('ET'));
@@ -85,7 +87,6 @@ async function build(blocks, opt) {
         const a = doc.context.register(doc.context.obj({ Type: 'Annot', Subtype: 'Link', Rect: [x, y - size * .35, x + s.w * size, y + size], Border: [0, 0, 0], A: { Type: 'Action', S: 'URI', URI: PDFString.of(encodeURI(decodeURI(s.r.link))) } }));
         page.node.addAnnot(a);
       }
-      x += s.w * size;
     }
     return total;
   }
@@ -109,16 +110,18 @@ async function build(blocks, opt) {
       });
       continue;
     }
-    const ind = b.type === 'bullet' ? 13 : 0;
+    const ind = b.type !== 'bullet' ? 0 : rtl ? width([{ t: '• ' }], size) : 13;
     const lines = wrap(b.runs, size, W - ind);
     lines.forEach((l, i) => {
       need(lh); y -= lh;
-      if (ind && !i) drawLine([{ t: '•' }], size, rtl ? M : M, W, rtl ? 'right' : 'left', 'ltr');
+      // بالعربي النقطة جزء من السطر نفسه، لأن بعض القارئات تفصلها عنه وتلخبط الترتيب
+      if (rtl && ind && !i) return drawLine([{ t: '• ' }, ...l], size, M, W, 'right', 'rtl');
+      if (ind && !i) drawLine([{ t: '•' }], size, M, W, 'left', 'ltr');
       drawLine(l, size, rtl ? M : M + ind, W - ind, b.align || (rtl ? 'right' : 'left'), b.dir || (rtl ? 'rtl' : 'ltr'));
     });
   }
   doc.setTitle(opt.title); doc.setAuthor(opt.author); doc.setLanguage(opt.lang); doc.setCreator('Qaddim'); doc.setProducer('Qaddim');
-  if (rtl) doc.catalog.set(PDFName.of('ViewerPreferences'), doc.context.obj({ Direction: 'R2L' }));
+  // لا تضف ViewerPreferences R2L: يخلي PDFium يعكس الإيميل والروابط
   return { bytes: await doc.save(), pages };
 }
 window.cvPdf = build;
