@@ -26,6 +26,7 @@ async function loadFont(doc, data) {
   return { f, shape, has: c => e.font.hasGlyphForCodePoint(c) };
 }
 
+const uri = u => { try { u = decodeURI(u); } catch {} return encodeURI(u).replace(/[()\\]/g, c => '%' + c.charCodeAt(0).toString(16)); };
 const isAr = s => /[\u0600-\u06ff]/.test(s);
 
 async function build(blocks, opt) {
@@ -84,7 +85,7 @@ async function build(blocks, opt) {
       const op = (o, ...a) => PDFOperator.of(o, a);
       page.pushOperators(op('BT'), op('rg', ...c.map(n)), op('Tf', k, n(size)), op('Td', n(x), n(y)), op('Tj', PDFHexString.of(s.hex)), op('ET'));
       if (s.r.link) {
-        const a = doc.context.register(doc.context.obj({ Type: 'Annot', Subtype: 'Link', Rect: [x, y - size * .35, x + s.w * size, y + size], Border: [0, 0, 0], A: { Type: 'Action', S: 'URI', URI: PDFString.of(encodeURI(decodeURI(s.r.link))) } }));
+        const a = doc.context.register(doc.context.obj({ Type: 'Annot', Subtype: 'Link', Rect: [x, y - size * .35, x + s.w * size, y + size], Border: [0, 0, 0], A: { Type: 'Action', S: 'URI', URI: PDFString.of(uri(s.r.link)) } }));
         page.node.addAnnot(a);
       }
     }

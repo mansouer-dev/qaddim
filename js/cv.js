@@ -95,6 +95,7 @@ function form() {
 const changed = () => { store.set('qd.cv', cv); window.claude?.hot?.snapshot(() => ({ cv, ad: $('ad').value })); paper(); match(); };
 const setCv = c => { cv = { ...EMPTY(), ...c }; form(); changed(); };
 
+$('form').addEventListener('submit', e => e.preventDefault());
 $('form').addEventListener('input', e => {
   const d = e.target.dataset; if (d.k) cv[d.k] = e.target.value; else if (d.l) cv[d.l][d.i][d.f] = e.target.value; else if (e.target.id === 'ad') store.set('qd.ad', e.target.value); changed();
 });

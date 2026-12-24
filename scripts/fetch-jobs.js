@@ -17,11 +17,15 @@ let get = async url => { const r = await fetch(url, { signal: AbortSignal.timeou
 /* ملف Workable الرسمي (https://help.workable.com/hc/en-us/articles/4420464031767).
    حجمه بعد فك الضغط مئات الميجا، فنقرأه قطعة قطعة ونحتفظ بوظايف السعودية فقط. الحد المسموح: مرة كل ساعة. الروابط تبقى كما هي. */
 const MAX_AGE = 45;
-const ent = s => s.replace(/&(amp|lt|gt|quot|apos|nbsp|#\d+|#x[\da-f]+);/gi, (m, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }[e.toLowerCase()] ?? String.fromCodePoint(e[1] === 'x' ? parseInt(e.slice(2), 16) : +e.slice(1))));
+/* رمز غلط أو حروف تحكم مخفية (تعكس اتجاه النص وتموّه العنوان) ما توقف التحديث ولا توصل للموقع */
+const chr = n => n > 31 && n <= 0x10ffff ? String.fromCodePoint(n) : ' ';
+const strip = s => s.replace(/[\u0000-\u001f\u007f\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ' ');
+const onHost = (u, h) => { try { const x = new URL(u); return x.protocol === 'https:' && !x.username && (x.hostname === h || x.hostname.endsWith('.' + h)); } catch { return false; } };
+const ent = s => strip(s.replace(/&(amp|lt|gt|quot|apos|nbsp|#\d+|#x[\da-f]+);/gi, (m, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }[e.toLowerCase()] ?? chr(/^#x/i.test(e) ? parseInt(e.slice(2), 16) : +e.slice(1)))));
 const tag = (x, t) => { const m = x.match(new RegExp(`<${t}>\\s*(?:<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>|([^<]*))\\s*</${t}>`)); return m ? (m[1] ?? ent(m[2] || '')).trim() : ''; };
 function workableJob(x) {
   if (!/^(sa|saudi arabia)$/i.test(tag(x, 'country'))) return null;
-  const date = day(tag(x, 'date')), url = tag(x, 'url'), title = ent(tag(x, 'title')).slice(0, 140); if (!title || !/^https:\/\//.test(url) || (Date.now() - new Date(date)) / 864e5 > MAX_AGE) return null;
+  const date = day(tag(x, 'date')), url = tag(x, 'url'), title = ent(tag(x, 'title')).slice(0, 140); if (!title || !onHost(url, 'workable.com') || (Date.now() - new Date(date)) / 864e5 > MAX_AGE) return null;
   const city = tag(x, 'city'), state = tag(x, 'state'), r = SA.findRegions(city), regions = r.length ? r : SA.findRegions(state); if (/true/i.test(tag(x, 'remote')) && !regions.includes('remote')) regions.push('remote');
   const text = ent(tag(x, 'description').replace(/<[^>]+>/g, ' ')), exp = tag(x, 'experience');
   return { id: `w:${tag(x, 'referencenumber') || url}:${city}`, title, company: ent(tag(x, 'company')).slice(0, 80), city: SA.findCity(city) || city, regions, url, date, field: SA.fieldOf(title), fresh: SA.isFresh(title) || /intern|entry/i.test(exp), k: KW.strong(text, tag(x, 'company')).slice(0, 14), src: 'workable' };
@@ -43,7 +47,7 @@ function readFeed(xml, f) {
   const out = [];
   for (const x of xml.split(/<item>/).slice(1)) {
     const title = ent(tag(x, 'title')).replace(/\s+/g, ' ').trim().slice(0, 170), url = ent(tag(x, 'link')), date = day(tag(x, 'pubDate')), n = SA.norm(title);
-    if (!title || !/^https:\/\//.test(url) || !date || (NOT_JOB.test(n) && !IS_JOB.test(n))) continue;
+    if (!title || !onHost(url, new URL(f.page).hostname.replace(/^www\./, '')) || !date || (NOT_JOB.test(n) && !IS_JOB.test(n))) continue;
     const cats = [...x.matchAll(/<category>(?:<!\[CDATA\[)?([^\]<]*)/g)].map(m => ent(m[1]).replace(/_/g, ' ')), where = [title, ...cats].join(' | ');
     const all = SA.everywhere(title), regions = all ? SA.REGIONS.map(r => r.id) : SA.findRegions(where), field = SA.fieldOf(title);
     out.push({ id: 'f:' + url, title, company: (title.match(/^(.{3,70}?)\s+(?:تعلن|يعلن|توفر|يوفر|تطرح|يطرح|تفتح|يفتح|تطلق|يطلق)/) || [])[1] || '', city: all ? 'جميع المناطق' : regions.length > 1 ? 'عدة مناطق' : SA.findCity(title) || SA.findCity(where), regions, url, date, field: field === 'other' ? SA.fieldOf(cats.filter(c => !/بكالوريوس|ثانويه|دبلوم/.test(SA.norm(c))).join(' ')) : field, fresh: SA.isFresh(where), src: 'feed', via: f.name });

@@ -2,6 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<!-- المتصفح نفسه يمنع أي سكربت غريب، ويمنع الصفحة ترسل بيانات لأي موقع ثاني -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>قدّم للسيرة والوظايف</title>
 <meta name="claude:search" content="أداة عربية مجانية ترتب السيرة الذاتية بصيغة تقرأها أنظمة ATS وتطلعها PDF أو Word بروابط قابلة للضغط، وتقارنها بإعلان الوظيفة، وتعرض وظايف السعودية حسب المنطقة. تصميم أبيض وأسود مع أصفر قلم التظليل. CV builder, resume maker, Saudi jobs board.">
@@ -61,10 +64,10 @@ fieldset{border:0;border-top:2px solid var(--ink);margin:0 0 30px;padding:16px 0
 </style>
 <div class="w"><section id="conv" hidden aria-labelledby="conv-t"><h2 id="conv-t" tabindex="-1">سيرتك الجديدة جاهزة للمراجعة</h2><p id="conv-got"></p><div class="row"><button class="main" data-dl="pdf">حمّل PDF</button><button data-dl="docx">حمّل Word</button><button id="b-edit">راجع الخانات</button></div><div id="conv-was"></div><div id="conv-left"></div></section></div>
 <div class="w cols">
-  <form id="form" autocomplete="on" onsubmit="return false">
+  <form id="form" autocomplete="on">
     <div class="row" style="margin-bottom:22px"><span>لغة السيرة</span><span class="lang"><button type="button" id="l-ar">عربي</button><button type="button" id="l-en">English</button></span><button type="button" class="plain" id="b-clear">امسح الكل</button></div>
     <fieldset><legend>بياناتك</legend>
-      <p class="s">يكفي اسمك وجوالك أو إيميلك. أي خانة ثانية تتركها فاضية ما تطلع في الملف.</p>
+      <p class="s">يكفي اسمك وجوالك أو إيميلك. أي خانة ثانية تتركها فاضية ما تطلع في الملف. سيرتك تنحفظ في هذا المتصفح، فإذا الجهاز مو لك اضغط «امسح الكل» بعد ما تخلص.</p>
       <div class="g2"><label>الاسم الكامل<input id="f-name" data-k="name" autocomplete="name"></label><label>المسمى المهني<input id="f-title" data-k="title" placeholder="مثال: مهندس ميكانيكي"></label></div>
       <div class="g2"><label>الجوال<input id="f-phone" data-k="phone" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="05xxxxxxxx"></label><label>الإيميل<input id="f-email" data-k="email" type="email" dir="ltr" autocomplete="email"></label></div>
       <div class="g2"><label>المدينة<input id="f-city" data-k="city"></label><label>رابط لنكدن (اختياري)<input id="f-linkedin" data-k="linkedin" dir="ltr" placeholder="linkedin.com/in/..."></label></div>
@@ -121,7 +124,7 @@ footer{border-top:2px solid var(--ink);padding-block:22px 110px}footer a{color:i
 </div>
 </main>
 
-<dialog id="dlg" aria-labelledby="dlg-t"><form id="addf" onsubmit="return false"><h2 id="dlg-t">أضف إعلان وظيفة</h2>
+<dialog id="dlg" aria-labelledby="dlg-t"><form id="addf"><h2 id="dlg-t">أضف إعلان وظيفة</h2>
   <label>الصق نص الإعلان<textarea id="a-text" rows="5" placeholder="انسخ التغريدة أو المنشور كامل مع الرابط"></textarea></label>
   <div class="g2"><label>المسمى<input id="a-title"></label><label>الجهة<input id="a-company"></label><label>المدينة<input id="a-city"></label><label>رابط الإعلان أو التقديم<input id="a-url" dir="ltr" inputmode="url"></label></div>
   <label>إيميل التقديم<input id="a-email" dir="ltr" inputmode="email"></label>
@@ -129,6 +132,6 @@ footer{border-top:2px solid var(--ink);padding-block:22px 110px}footer a{color:i
   <div class="row"><button class="main" type="button" id="a-pub">انشره للجميع</button><button id="a-save" type="submit">احفظه لي فقط</button><button type="button" id="a-x">إلغاء</button></div></form></dialog>
 <footer><div class="w row" style="justify-content:space-between"><span>صنع بواسطة منصور <a href="https://x.com/mansouer_" dir="ltr">@mansouer_</a></span><span class="s">مجاني ومفتوح المصدر. لا ترسل فلوس ولا بيانات بنكية لأي جهة توظيف.</span></div></footer>
 <div id="toast" role="status" hidden></div>
-<script>window.QD={submitUrl:'',repo:'mansouer-dev/qaddim'}</script>
+<script src="js/config.js"></script>
 <script src="js/regions.js"></script><script src="js/keywords.js"></script><script src="js/files.js"></script><script src="js/cv.js"></script><script src="js/jobs.js"></script>
 </body></html>

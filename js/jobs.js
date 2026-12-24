@@ -34,7 +34,8 @@ $('a-pub').onclick = () => {
 };
 $('a-x').onclick = () => $('dlg').close();
 $('a-text').oninput = () => { const p = SA.parseAd($('a-text').value); A.forEach(k => $('a-' + k).value = p[k] || ''); $('a-warn').textContent = p.warn.join(' '); };
-$('addf').addEventListener('submit', async () => {
+$('addf').addEventListener('submit', async e => {
+  e.preventDefault();
   const v = Object.fromEntries(A.map(k => [k, $('a-' + k).value.trim()])), text = $('a-text').value.trim(); if (!v.title) { $('a-warn').textContent = 'اكتب المسمى الوظيفي'; return $('a-title').focus(); }
   if (v.url && !/^https?:\/\//.test(v.url)) v.url = 'https://' + v.url; if (!v.url && !v.email && !text) { $('a-warn').textContent = 'أضف رابط أو إيميل للتقديم'; return; }
   if (QD.submitUrl) { $('a-save').disabled = true; try { const r = await fetch(QD.submitUrl, { method: 'POST', body: JSON.stringify({ ...v, text }) }); if (!(await r.json()).ok) throw 0; toast('وصلنا الإعلان، وينزل بعد المراجعة'); } catch { $('a-save').disabled = false; $('a-warn').textContent = 'ما انرسل. تأكد من الاتصال وجرب مرة ثانية.'; return; } $('a-save').disabled = false; }

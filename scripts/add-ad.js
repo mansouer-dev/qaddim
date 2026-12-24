@@ -1,7 +1,7 @@
 // يحول Issue إلى إعلان في manual.json. ينشر المسمى والجهة والمدينة ورابط التقديم فقط، بدون نص الإعلان.
 const fs = require('fs'), path = require('path'), SA = require('../js/regions.js');
 function toJob(issue, owner, now = new Date()) {
-  const body = String(issue.body || '').slice(0, 8000), f = k => ((body.match(new RegExp(`^${k}:[ \\t]*(.*)$`, 'm')) || [])[1] || '').trim(), form = !!f('المسمى'), p = SA.parseAd(body);
+  const body = String(issue.body || '').replace(/[\u0000-\u0009\u000b-\u001f\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').slice(0, 8000), f = k => ((body.match(new RegExp(`^${k}:[ \\t]*(.*)$`, 'm')) || [])[1] || '').trim(), form = !!f('المسمى'), p = SA.parseAd(body);
   const v = form ? { title: f('المسمى'), company: f('الجهة'), city: f('المدينة'), url: f('الرابط'), email: f('الإيميل') } : p;
   const url = /^https?:\/\/[^\s<>"]+$/.test(v.url || '') ? v.url : '', email = /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(v.email || '') ? v.email : '';
   if (!v.title || (!url && !email)) return null;
