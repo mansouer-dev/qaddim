@@ -60,7 +60,11 @@ function readFeed(xml, f, area) {
 const COMMON = new Set('شركه مجموعه مؤسسه جمعيه وظائف وظيفه وظايف شاغره شاغر تعلن يعلن توفر يوفر تطرح تفتح عن في من على الى مع عده مدن بعده مدينه مناطق بالمملكه المملكه السعوديه لحمله حمله فاعلي فأعلي الثانويه الدبلوم والدبلوم البكالوريوس والبكالوريوس بالمؤهل والخبره المؤهل الخبره للجنسين رجال نساء جديده اخري ووظائف مختلف جميع التقديم الان عبر'.split(' '));
 const sign = j => { const n = SA.norm(j.title).replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean); return { num: n.filter(w => /^\d+$/.test(w)).join(), words: new Set(n.filter(w => !/^\d+$/.test(w) && w.length > 2 && !COMMON.has(w)).map(w => w.replace(/^(و|ل|ب)?ال/, ''))) }; };
 function same(a, b) { const x = sign(a), y = sign(b); if (x.num !== y.num || Math.abs(new Date(a.date) - new Date(b.date)) > 5 * 864e5) return false; const [s, l] = x.words.size <= y.words.size ? [x.words, y.words] : [y.words, x.words], hit = [...s].filter(w => l.has(w)).length; return s.size > 0 && hit / s.size >= (x.num ? .6 : .8) && (x.num || s.size > 2); }
-const getText = async url => { const r = await fetch(url, { signal: AbortSignal.timeout(30000), headers: { accept: 'application/rss+xml', 'user-agent': 'qaddim-jobs (+https://github.com/mansouer-dev/qaddim)' } }); if (!r.ok) throw new Error(`${r.status}`); return r.text(); };
+// الموقع أحيانًا ما يرد من أول مرة، فنعيد مرتين بهدوء. إذا رد برفض (403 أو 404) ما نعيد
+const getText = async (url, again = 2, rest = 5000) => {
+  let r; try { r = await fetch(url, { signal: AbortSignal.timeout(30000), headers: { accept: 'application/rss+xml', 'user-agent': 'qaddim-jobs (+https://github.com/mansouer-dev/qaddim)' } }); if (r.ok) return await r.text(); } catch (e) { if (!again) throw new Error(e.cause?.code || e.message); }
+  if (r && !r.ok && (r.status < 500 || !again)) throw new Error(`${r.status}`); await new Promise(ok => setTimeout(ok, rest)); return getText(url, again - 1, rest * 2);
+};
 
 async function run(cfg, old, getter, feed, text = getText) {
   if (getter) get = getter;
@@ -110,7 +114,7 @@ async function run(cfg, old, getter, feed, text = getText) {
   for (const [k, j] of feeds) { const x = kept.find(y => y.via !== j.via && same(y, j)); if (!x) { kept.push(j); continue; } const more = j.regions.filter(r => !x.regions.includes(r)); if (more.length) { x.regions = [...x.regions, ...more]; if (x.city !== 'جميع المناطق' && x.regions.length > 1) x.city = 'عدة مناطق'; } uniq.delete(k); }
   return { updated: new Date().toISOString(), sources, jobs: [...uniq.values()].sort((a, b) => b.date.localeCompare(a.date)) };
 }
-module.exports = { run, same };
+module.exports = { run, same, getText };
 if (require.main === module) (async () => {
   const cfg = JSON.parse(fs.readFileSync(path.join(root, 'sources.json'))), man = path.join(root, 'manual.json'); cfg.manual = fs.existsSync(man) ? JSON.parse(fs.readFileSync(man)) : []; const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : { jobs: [], sources: [] };
   const out = await run(cfg, old); fs.writeFileSync(file, `{"updated":${JSON.stringify(out.updated)},"sources":${JSON.stringify(out.sources)},"jobs":[\n${out.jobs.map(j => JSON.stringify(j)).join(',\n')}\n]}\n`); console.log(`${out.jobs.length} وظيفة`, Object.fromEntries([...SA.REGIONS.map(r => r.id), 'remote'].map(r => [r, out.jobs.filter(j => j.regions.includes(r)).length])), 'بدون منطقة', out.jobs.filter(j => !j.regions.length).length, out.sources);
