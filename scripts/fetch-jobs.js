@@ -87,12 +87,12 @@ async function run(cfg, old, getter, feed, text = getText) {
     const before = old.jobs.filter(j => j.via === f.name && (Date.now() - new Date(j.date)) / 864e5 <= FEED_DAYS); let ok = true, now = [];
     try { const xml = await text(f.url); if (!xml.includes('</rss>')) throw new Error('الخلاصة ناقصة'); now = readFeed(xml, f); } catch (e) { ok = false; console.log(`::warning::${f.name} ما تحدّث: ${e.message}`); }
     // بحث نفس الموقع عن مدن المنطقة، كل ست ساعات بالكثير: يطلع الإعلانات اللي ذكرتها بنصها وما ذكرتها بعنوانها
-    const was = old.sources.find(s => s.name === f.name), due = Date.now() - (was?.at || 0) > 5.5 * 36e5; let at = was?.at || 0;
-    if (ok && due) { at = Date.now(); for (const a of cfg.areas || []) for (const q of a.search) for (let p = 1; p <= 3; p++) {
+    const was = old.sources.find(s => s.name === f.name), due = cfg.areas?.length && Date.now() - (was?.searched || 0) > 5.5 * 36e5; let searched = was?.searched || 0;
+    if (ok && due) { searched = Date.now(); for (const a of cfg.areas) for (const q of a.search) for (let p = 1; p <= 3; p++) {
       try { const xml = await text(`${f.page}/?s=${encodeURIComponent(q)}&feed=rss2${p > 1 ? `&paged=${p}` : ''}`); if (!xml.includes('</rss>')) break; const L = readFeed(xml, f, a.region), D = [...xml.matchAll(/<pubDate>([^<]+)/g)].map(m => Date.parse(m[1])); now.push(...L.filter(j => (Date.now() - new Date(j.date)) / 864e5 <= FEED_DAYS)); if (D.length < 10 || Date.now() - Math.min(...D) > FEED_DAYS * 864e5) break; }
       catch (e) { console.log(`${f.name}، بحث «${q}»: ${e.message}`); break; } } }
     const by = new Map(); for (const j of [...now, ...before]) { const x = by.get(j.id); if (!x) by.set(j.id, j); else { const more = j.regions.filter(r => !x.regions.includes(r)); if (more.length) { x.regions = [...x.regions, ...more]; if (x.city !== 'جميع المناطق') x.city = x.regions.length > 1 ? 'عدة مناطق' : j.city; } } } const both = [...by.values()]; jobs.push(...both);
-    sources.push({ name: f.name, page: f.page, ok, count: both.length, checked: ok ? today : was?.checked || '', at });
+    sources.push({ name: f.name, page: f.page, ok, count: both.length, checked: ok ? today : was?.checked || '', searched });
   }
   if (cfg.submissions) {
     try {
