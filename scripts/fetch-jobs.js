@@ -43,17 +43,23 @@ async function workable(stream) {
 
 /* خلاصات RSS العامة لمواقع الوظايف. ناخذ العنوان والتاريخ والتصنيف فقط، والرابط يودي لصفحة الموقع الأصلي. ما ننسخ نص الإعلان. */
 const FEED_DAYS = 30, NOT_JOB = /دبلوم|قبول|دراسات عليا|ماجستير|اختبار|ابتعاث|دوره |دورات|مواعيد|نتائج|عروض/, IS_JOB = /وظيف|وظائف|توظيف|تدريب تعاوني|التدريب التعاوني|تمهير|شاغر|فرص|تدريب منتهي/;
-function readFeed(xml, f) {
+function readFeed(xml, f, area) {
   const out = [];
   for (const x of xml.split(/<item>/).slice(1)) {
     const title = ent(tag(x, 'title')).replace(/\s+/g, ' ').trim().slice(0, 170), url = ent(tag(x, 'link')), date = day(tag(x, 'pubDate')), n = SA.norm(title);
     if (!title || !onHost(url, new URL(f.page).hostname.replace(/^www\./, '')) || !date || (NOT_JOB.test(n) && !IS_JOB.test(n))) continue;
     const cats = [...x.matchAll(/<category>(?:<!\[CDATA\[)?([^\]<]*)/g)].map(m => ent(m[1]).replace(/_/g, ' ')), where = [title, ...cats].join(' | ');
     const all = SA.everywhere(title), regions = all ? SA.REGIONS.map(r => r.id) : SA.findRegions(where), field = SA.fieldOf(title);
-    out.push({ id: 'f:' + url, title, company: (title.match(/^(.{3,70}?)\s+(?:تعلن|يعلن|توفر|يوفر|تطرح|يطرح|تفتح|يفتح|تطلق|يطلق)/) || [])[1] || '', city: all ? 'جميع المناطق' : regions.length > 1 ? 'عدة مناطق' : SA.findCity(title) || SA.findCity(where), regions, url, date, field: field === 'other' ? SA.fieldOf(cats.filter(c => !/بكالوريوس|ثانويه|دبلوم/.test(SA.norm(c))).join(' ')) : field, fresh: SA.isFresh(where), src: 'feed', via: f.name });
+    // الإعلان ذكر المنطقة بنصه، حتى لو عنوانه ما ذكرها
+    const inside = area && !regions.includes(area); if (inside) regions.push(area);
+    out.push({ id: 'f:' + url, title, company: (title.match(/^(.{3,70}?)\s+(?:تعلن|يعلن|توفر|يوفر|تطرح|يطرح|تفتح|يفتح|تطلق|يطلق)/) || [])[1] || '', city: all ? 'جميع المناطق' : regions.length > 1 ? 'عدة مناطق' : inside ? `يشمل ${SA.REGIONS.find(r => r.id === area).ar}` : SA.findCity(title) || SA.findCity(where), regions, url, date, field: field === 'other' ? SA.fieldOf(cats.filter(c => !/بكالوريوس|ثانويه|دبلوم/.test(SA.norm(c))).join(' ')) : field, fresh: SA.isFresh(where), src: 'feed', via: f.name });
   }
   return out;
 }
+/* نفس الإعلان ينزل بأكثر من موقع بعنوان مختلف شوي. نعتبرها وحدة إذا: عدد الوظايف نفسه، وأغلب الكلمات المهمة نفسها، وبينهم خمسة أيام بالكثير */
+const COMMON = new Set('شركه مجموعه مؤسسه جمعيه وظائف وظيفه وظايف شاغره شاغر تعلن يعلن توفر يوفر تطرح تفتح عن في من على الى مع عده مدن بعده مدينه مناطق بالمملكه المملكه السعوديه لحمله حمله فاعلي فأعلي الثانويه الدبلوم والدبلوم البكالوريوس والبكالوريوس بالمؤهل والخبره المؤهل الخبره للجنسين رجال نساء جديده اخري ووظائف مختلف جميع التقديم الان عبر'.split(' '));
+const sign = j => { const n = SA.norm(j.title).replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean); return { num: n.filter(w => /^\d+$/.test(w)).join(), words: new Set(n.filter(w => !/^\d+$/.test(w) && w.length > 2 && !COMMON.has(w)).map(w => w.replace(/^(و|ل|ب)?ال/, ''))) }; };
+function same(a, b) { const x = sign(a), y = sign(b); if (x.num !== y.num || Math.abs(new Date(a.date) - new Date(b.date)) > 5 * 864e5) return false; const [s, l] = x.words.size <= y.words.size ? [x.words, y.words] : [y.words, x.words], hit = [...s].filter(w => l.has(w)).length; return s.size > 0 && hit / s.size >= (x.num ? .6 : .8) && (x.num || s.size > 2); }
 const getText = async url => { const r = await fetch(url, { signal: AbortSignal.timeout(30000), headers: { accept: 'application/rss+xml', 'user-agent': 'qaddim-jobs (+https://github.com/mansouer-dev/qaddim)' } }); if (!r.ok) throw new Error(`${r.status}`); return r.text(); };
 
 async function run(cfg, old, getter, feed, text = getText) {
@@ -80,8 +86,13 @@ async function run(cfg, old, getter, feed, text = getText) {
   for (const f of cfg.feeds || []) { // نضيف الجديد على إعلانات آخر 30 يوم، لأن الخلاصة تعرض آخر عشرة فقط
     const before = old.jobs.filter(j => j.via === f.name && (Date.now() - new Date(j.date)) / 864e5 <= FEED_DAYS); let ok = true, now = [];
     try { const xml = await text(f.url); if (!xml.includes('</rss>')) throw new Error('الخلاصة ناقصة'); now = readFeed(xml, f); } catch (e) { ok = false; console.log(`::warning::${f.name} ما تحدّث: ${e.message}`); }
-    const ids = new Set(now.map(j => j.id)), both = [...now, ...before.filter(j => !ids.has(j.id))]; jobs.push(...both);
-    sources.push({ name: f.name, page: f.page, ok, count: both.length, checked: ok ? today : old.sources.find(s => s.name === f.name)?.checked || '' });
+    // بحث نفس الموقع عن مدن المنطقة، كل ست ساعات بالكثير: يطلع الإعلانات اللي ذكرتها بنصها وما ذكرتها بعنوانها
+    const was = old.sources.find(s => s.name === f.name), due = Date.now() - (was?.at || 0) > 5.5 * 36e5; let at = was?.at || 0;
+    if (ok && due) { at = Date.now(); for (const a of cfg.areas || []) for (const q of a.search) for (let p = 1; p <= 3; p++) {
+      try { const xml = await text(`${f.page}/?s=${encodeURIComponent(q)}&feed=rss2${p > 1 ? `&paged=${p}` : ''}`); if (!xml.includes('</rss>')) break; const L = readFeed(xml, f, a.region), D = [...xml.matchAll(/<pubDate>([^<]+)/g)].map(m => Date.parse(m[1])); now.push(...L.filter(j => (Date.now() - new Date(j.date)) / 864e5 <= FEED_DAYS)); if (D.length < 10 || Date.now() - Math.min(...D) > FEED_DAYS * 864e5) break; }
+      catch (e) { console.log(`${f.name}، بحث «${q}»: ${e.message}`); break; } } }
+    const by = new Map(); for (const j of [...now, ...before]) { const x = by.get(j.id); if (!x) by.set(j.id, j); else { const more = j.regions.filter(r => !x.regions.includes(r)); if (more.length) { x.regions = [...x.regions, ...more]; if (x.city !== 'جميع المناطق') x.city = x.regions.length > 1 ? 'عدة مناطق' : j.city; } } } const both = [...by.values()]; jobs.push(...both);
+    sources.push({ name: f.name, page: f.page, ok, count: both.length, checked: ok ? today : was?.checked || '', at });
   }
   if (cfg.submissions) {
     try {
@@ -95,9 +106,11 @@ async function run(cfg, old, getter, feed, text = getText) {
   for (const j of cfg.manual || []) if ((Date.now() - new Date(j.date)) / 864e5 <= KEEP_SUBMITTED_DAYS) jobs.push(j); // إعلانات انلصقت يدويًا
   const uniq = new Map(); // يحذف المكرر: نفس المسمى والشركة والمدينة
   for (const j of jobs) { const k = SA.norm([j.title, j.company, j.city].join('|')); if (!uniq.has(k) || uniq.get(k).date < j.date) uniq.set(k, j); }
+  const feeds = [...uniq].filter(([, j]) => j.src === 'feed').sort((a, b) => b[1].date.localeCompare(a[1].date)), kept = []; // والمتشابه بين مواقع الإعلانات
+  for (const [k, j] of feeds) { const x = kept.find(y => y.via !== j.via && same(y, j)); if (!x) { kept.push(j); continue; } const more = j.regions.filter(r => !x.regions.includes(r)); if (more.length) { x.regions = [...x.regions, ...more]; if (x.city !== 'جميع المناطق' && x.regions.length > 1) x.city = 'عدة مناطق'; } uniq.delete(k); }
   return { updated: new Date().toISOString(), sources, jobs: [...uniq.values()].sort((a, b) => b.date.localeCompare(a.date)) };
 }
-module.exports = { run };
+module.exports = { run, same };
 if (require.main === module) (async () => {
   const cfg = JSON.parse(fs.readFileSync(path.join(root, 'sources.json'))), man = path.join(root, 'manual.json'); cfg.manual = fs.existsSync(man) ? JSON.parse(fs.readFileSync(man)) : []; const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : { jobs: [], sources: [] };
   const out = await run(cfg, old); fs.writeFileSync(file, `{"updated":${JSON.stringify(out.updated)},"sources":${JSON.stringify(out.sources)},"jobs":[\n${out.jobs.map(j => JSON.stringify(j)).join(',\n')}\n]}\n`); console.log(`${out.jobs.length} وظيفة`, Object.fromEntries([...SA.REGIONS.map(r => r.id), 'remote'].map(r => [r, out.jobs.filter(j => j.regions.includes(r)).length])), 'بدون منطقة', out.jobs.filter(j => !j.regions.length).length, out.sources);
